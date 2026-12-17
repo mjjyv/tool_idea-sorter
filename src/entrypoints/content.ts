@@ -1,14 +1,21 @@
 import '../ui/styles.css';
 import { EXTENSION_ATTRS } from '../config/selectors';
+import { evaluateAutoRules } from '../core/autoRuleEngine';
 import { cleanupChatColors, renderChatColors } from '../core/colorRenderer';
 import { DomScanner, type ScanResult } from '../core/domScanner';
+import {
+  applyFlatListLayout,
+  cleanupFlatListLayout,
+} from '../core/layoutEngine';
 import { createStore, resolveChatColor } from '../storage/store';
 import {
   createDefaultStorageState,
+  type Folder,
   type ScannedChat,
   type StorageState,
 } from '../types/schema';
 import { ChatContextMenu } from '../ui/contextMenu';
+import { ToolbarActionsController } from '../ui/toolbarActions';
 
 const LOG_PREFIX = '[Gemini Idea Sorter]';
 
@@ -26,38 +33,136 @@ export default defineContentScript({
 
   async main(ctx) {
     let lastSignature: string | null = null;
+    let latestContainer: HTMLElement | null = null;
     let latestChats: ScannedChat[] = [];
     let currentState: StorageState = createDefaultStorageState();
 
     const store = createStore();
 
-    document.documentElement.setAttribute('data-idea-sorter-active', 'phase-2');
+    document.documentElement.setAttribute('data-idea-sorter-active', 'phase-3');
     console.log(`${LOG_PREFIX} Loaded on ${window.location.href}`);
 
+    const folderCallbacks = {
+      onToggleCollapse: async (folderId: string) => {
+        currentState = await store.toggleFolderCollapsed(folderId);
+        applyRender();
+      },
+      onEditFolder: (folder: Folder) => {
+        toolbar.openFolderModal(folder);
+      },
+      onDeleteFolder: (folder: Folder) => {
+        toolbar.openDeleteFolderModal(folder);
+      },
+    };
+
+    const runAutoRules = async (): Promise<number> => {
+      if (latestChats.length === 0 || currentState.autoRules.length === 0) {
+        return 0;
+      }
+      const { assignments, matchedChatIds } = evaluateAutoRules(
+        latestChats,
+        currentState,
+      );
+      if (assignments.length > 0) {
+        currentState = await store.applyAutoAssignments(assignments);
+        applyRender();
+      }
+      return matchedChatIds.length;
+    };
+
+    const toolbar = new ToolbarActionsController({
+      getState: () => currentState,
+      onCreateFolder: async (name, color) => {
+        const res = await store.createFolder(name, color);
+        currentState = res.state;
+        applyRender();
+        return res.folder;
+      },
+      onUpdateFolder: async (folderId, patch) => {
+        currentState = await store.updateFolder(folderId, patch);
+        applyRender();
+      },
+      onDeleteFolder: async (folderId) => {
+        currentState = await store.deleteFolder(folderId);
+        applyRender();
+      },
+      onCreateAutoRule: async (input) => {
+        const res = await store.createAutoRule(input);
+        currentState = res.state;
+        await runAutoRules();
+        applyRender();
+      },
+      onToggleAutoRule: async (ruleId, enabled) => {
+        currentState = await store.updateAutoRule(ruleId, { enabled });
+        if (enabled) {
+          await runAutoRules();
+        }
+        applyRender();
+      },
+      onDeleteAutoRule: async (ruleId) => {
+        currentState = await store.deleteAutoRule(ruleId);
+        applyRender();
+      },
+      onReapplyAutoRules: async () => runAutoRules(),
+    });
+
     const openMenuForChat = (chat: ScannedChat, x: number, y: number) => {
+      const assignedFolderId = currentState.chats[chat.chatId]?.folderId ?? null;
+      const validFolderId =
+        assignedFolderId &&
+        currentState.folders.some((f) => f.id === assignedFolderId)
+          ? assignedFolderId
+          : null;
+
       contextMenu.open({
         chat,
         currentColor: resolveChatColor(currentState, chat.chatId),
+        currentFolderId: validFolderId,
+        folders: currentState.folders,
         x,
         y,
       });
     };
 
     const applyRender = () => {
-      if (latestChats.length === 0) return;
-      renderChatColors({
+      toolbar.ensureMounted(document);
+
+      applyFlatListLayout({
+        container: latestContainer,
         chats: latestChats,
         state: currentState,
-        onDotClick: (chat, rect) => {
-          openMenuForChat(chat, rect.right + 4, rect.bottom + 4);
-        },
+        folderCallbacks,
       });
+
+      if (latestChats.length > 0) {
+        renderChatColors({
+          chats: latestChats,
+          state: currentState,
+          onDotClick: (chat, rect) => {
+            openMenuForChat(chat, rect.right + 4, rect.bottom + 4);
+          },
+        });
+      }
     };
 
     const contextMenu = new ChatContextMenu({
       onSelectColor: async (chatId, color) => {
         currentState = await store.setChatColor(chatId, color);
         applyRender();
+      },
+      onSelectFolder: async (chatId, folderId) => {
+        currentState = await store.setChatFolder(chatId, folderId, {
+          manual: true,
+        });
+        applyRender();
+      },
+      onRequestCreateFolder: (chatId) => {
+        toolbar.openFolderModal(undefined, async (folder) => {
+          currentState = await store.setChatFolder(chatId, folder.id, {
+            manual: true,
+          });
+          applyRender();
+        });
       },
     });
 
@@ -85,8 +190,10 @@ export default defineContentScript({
     const scanner = new DomScanner({
       debounceMs: 150,
       onScan: (result) => {
+        latestContainer = result.container;
         latestChats = result.chats;
         applyRender();
+        void runAutoRules();
 
         const signature = buildSnapshotSignature(result);
         if (signature === lastSignature) return;
@@ -109,7 +216,6 @@ export default defineContentScript({
       applyRender();
     });
 
-    // Hydrate persisted colors before first paint if fast, and re-apply once ready
     try {
       currentState = await store.getState();
     } catch (err) {
@@ -134,8 +240,10 @@ export default defineContentScript({
       scanner.stop();
       unwatch();
       contextMenu.close();
-      document.removeEventListener('contextmenu', onContextMenu, true);
+      toolbar.cleanup(document);
+      cleanupFlatListLayout(latestContainer, latestChats);
       cleanupChatColors(document);
+      document.removeEventListener('contextmenu', onContextMenu, true);
       document.documentElement.removeAttribute('data-idea-sorter-active');
     });
   },

@@ -83,4 +83,38 @@ describe('IdeaSorterStore', () => {
 
     unwatch();
   });
+
+  it('supports Folder & AutoRule CRUD and cascades cleanup when deleting a folder', async () => {
+    const store = createStore(createMemoryStorageAdapter());
+
+    const { folder } = await store.createFolder('PKM', '#4285f4');
+    await store.updateFolder(folder.id, { name: 'PKM Notes', color: '#00acc1' });
+    await store.setChatFolder('chat-a', folder.id, { manual: true });
+    await store.setChatColor('chat-a', '#ea4335');
+    await store.setChatFolder('chat-b', folder.id, { manual: true });
+    const { rule } = await store.createAutoRule({
+      prefix: 'pkm-',
+      folderId: folder.id,
+    });
+
+    let state = await store.getState();
+    expect(state.folders[0]).toMatchObject({
+      id: folder.id,
+      name: 'PKM Notes',
+      color: '#00acc1',
+    });
+    expect(state.autoRules).toHaveLength(1);
+    expect(state.autoRules[0].id).toBe(rule.id);
+
+    // Deleting folder removes linked rules, clears folderId on chats, keeps explicit color on chat-a, prunes empty chat-b
+    state = await store.deleteFolder(folder.id);
+    expect(state.folders).toHaveLength(0);
+    expect(state.autoRules).toHaveLength(0);
+    expect(state.chats['chat-a']).toMatchObject({
+      chatId: 'chat-a',
+      color: '#ea4335',
+    });
+    expect(state.chats['chat-a']?.folderId).toBeUndefined();
+    expect(state.chats['chat-b']).toBeUndefined();
+  });
 });

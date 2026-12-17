@@ -13,7 +13,7 @@
 | --- | --- | --- | --- | --- | --- |
 | **Phase 1** | Khởi tạo WXT, Khảo sát DOM thực tế (`DOM01`/`DOM02`), Scanner & Pipeline Đóng gói/GitHub | Hoàn thành | `v0.1.1-phase1` | `releases/phase-1/tool-idea-sorter-0.1.1-firefox.zip` | `releases/phase-1/tool-idea-sorter-0.1.1-chrome.zip` |
 | **Phase 2** | Gắn màu viền trái (`border-left`), Lưu trữ bền vững & Menu tương tác | Hoàn thành | `v0.2.0-phase2` | `releases/phase-2/tool-idea-sorter-0.2.0-firefox.zip` | `releases/phase-2/tool-idea-sorter-0.2.0-chrome.zip` |
-| **Phase 3** | Thư mục trực tiếp (Non-Destructive Flat-List) & Auto-Rule theo tiền tố | Chưa bắt đầu | `v0.3.0-phase3` | — | — |
+| **Phase 3** | Thư mục trực tiếp (Non-Destructive Flat-List) & Auto-Rule theo tiền tố | Hoàn thành | `v0.3.0-phase3` | `releases/phase-3/tool-idea-sorter-0.3.0-firefox.zip` | `releases/phase-3/tool-idea-sorter-0.3.0-chrome.zip` |
 | **Phase 4** | Export/Import JSON, Kiểm thử đa trình duyệt & Hoàn thiện Production | Chưa bắt đầu | `v1.0.0` | — | — |
 
 ---
@@ -65,17 +65,17 @@
 > *Nguồn: `SPEC.md`, `IMPLEMENTATION_PLAN.md`, `references/DOM02.html`*  
 > Gom nhóm các cuộc trò chuyện vào Folder đóng/mở trực tiếp trong khu vực `Tất cả`, tuyệt đối không tạo sidebar giả lập và không làm vỡ DOM Angular (`removeChild`).
 
-- [ ] **[Phase 3]** Mở rộng `src/storage/store.ts` với đầy đủ CRUD cho Folder (tạo, đổi tên, xóa, chọn màu mặc định, đóng/mở, thứ tự hiển thị) và gán chat vào folder.
-- [ ] **[Phase 3]** Xây dựng `src/core/layoutEngine.ts` theo chiến lược **Non-Destructive Flat-List**:
+- [x] **[Phase 3]** Mở rộng `src/storage/store.ts` với đầy đủ CRUD cho Folder (tạo, đổi tên, xóa, chọn màu mặc định, đóng/mở, thứ tự hiển thị) và gán chat vào folder.
+- [x] **[Phase 3]** Xây dựng `src/core/layoutEngine.ts` theo chiến lược **Non-Destructive Flat-List**:
   - Giữ nguyên thẻ `gem-nav-list-item` và `<mat-menu>` sibling dưới thẻ cha `mat-nav-list` gốc (tuyệt đối không re-parent).
   - Đảm bảo `display: flex; flex-direction: column;` cho container danh sách chat.
   - Chèn thẻ Folder Header làm phần tử cùng cấp (sibling) trong danh sách.
   - Tính toán CSS `order` để sắp xếp thẻ chat nằm ngay bên dưới Folder tương ứng (và nhóm chưa phân loại ở dưới cùng/vị trí hợp lý).
   - Dùng class ẩn (`display: none !important`) khi Folder ở trạng thái đóng (collapsed).
-- [ ] **[Phase 3]** Xây dựng `src/ui/folderHeader.ts`: hiển thị tiêu đề folder tối giản (mũi tên đóng/mở, chấm màu, tên folder, số lượng chat, thao tác đổi tên/đổi màu/xóa).
-- [ ] **[Phase 3]** Xây dựng `src/ui/toolbarActions.ts`: chèn nút icon `+ Folder` và nút `Cài đặt / Export-Import` gọn gàng ngay bên trái icon phễu lọc (`filter_alt`) ở dòng tiêu đề `Tất cả`.
-- [ ] **[Phase 3]** Tích hợp thao tác gán/gỡ chat vào/khỏi Folder ngay trong `src/ui/contextMenu.ts` (và cho chat tự kế thừa màu mặc định của Folder nếu chưa có màu riêng).
-- [ ] **[Phase 3]** Đảm bảo khi tạo chat mới, đổi tên hoặc xóa chat gốc trên Gemini tuyệt đối không xảy ra lỗi `NotFoundError: removeChild` hay nhân đôi thẻ.
+- [x] **[Phase 3]** Xây dựng `src/ui/folderHeader.ts`: hiển thị tiêu đề folder tối giản (mũi tên đóng/mở, chấm màu, tên folder, số lượng chat, thao tác đổi tên/đổi màu/xóa).
+- [x] **[Phase 3]** Xây dựng `src/ui/toolbarActions.ts`: chèn nút icon `+ Folder` và nút `Cài đặt / Export-Import` gọn gàng ngay bên trái icon phễu lọc (`filter_alt`) ở dòng tiêu đề `Tất cả`.
+- [x] **[Phase 3]** Tích hợp thao tác gán/gỡ chat vào/khỏi Folder ngay trong `src/ui/contextMenu.ts` (và cho chat tự kế thừa màu mặc định của Folder nếu chưa có màu riêng).
+- [x] **[Phase 3]** Đảm bảo khi tạo chat mới, đổi tên hoặc xóa chat gốc trên Gemini tuyệt đối không xảy ra lỗi `NotFoundError: removeChild` hay nhân đôi thẻ.
 
 ---
 
@@ -83,11 +83,11 @@
 > *Nguồn: `SPEC.md`, `IMPLEMENTATION_PLAN.md`, `references/DOM02.html`*  
 > Tự động phân loại cuộc trò chuyện vào Folder và gắn màu viền dựa theo tiền tố tiêu đề (phù hợp với quy ước thực tế của người dùng như `pkm-`, `pkm-content-`, `agent-`, `animation-`, `animation-3d-`, `proxmox-`, `debian-xfce-`...).
 
-- [ ] **[Phase 3]** Xây dựng `src/core/autoRuleEngine.ts` hỗ trợ định nghĩa quy tắc `prefix -> folderId + color`.
-- [ ] **[Phase 3]** Hỗ trợ ưu tiên khớp tiền tố dài nhất trước (longest-prefix-first, ví dụ `pkm-content-` khớp trước `pkm-`) và khớp không phân biệt chữ hoa/thường.
-- [ ] **[Phase 3]** Tôn trọng chỉnh sửa thủ công của người dùng (`manualOverride`) để Auto-Rule không ghi đè ngược khi người dùng chủ động chuyển chat sang folder khác.
-- [ ] **[Phase 3]** Cung cấp giao diện gọn nhẹ (mở từ nút toolbar cạnh phễu lọc) để Thêm / Sửa / Xóa / Bật-Tắt Auto-Rule và áp dụng ngay lập tức cho các chat đang hiển thị.
-- [ ] **[Phase 3]** Tự động áp dụng lại Auto-Rule khi infinite scroll tải thêm chat, khi tạo chat mới hoặc khi người dùng đổi tên chat.
+- [x] **[Phase 3]** Xây dựng `src/core/autoRuleEngine.ts` hỗ trợ định nghĩa quy tắc `prefix -> folderId + color`.
+- [x] **[Phase 3]** Hỗ trợ ưu tiên khớp tiền tố dài nhất trước (longest-prefix-first, ví dụ `pkm-content-` khớp trước `pkm-`) và khớp không phân biệt chữ hoa/thường.
+- [x] **[Phase 3]** Tôn trọng chỉnh sửa thủ công của người dùng (`manualOverride`) để Auto-Rule không ghi đè ngược khi người dùng chủ động chuyển chat sang folder khác.
+- [x] **[Phase 3]** Cung cấp giao diện gọn nhẹ (mở từ nút toolbar cạnh phễu lọc) để Thêm / Sửa / Xóa / Bật-Tắt Auto-Rule và áp dụng ngay lập tức cho các chat đang hiển thị.
+- [x] **[Phase 3]** Tự động áp dụng lại Auto-Rule khi infinite scroll tải thêm chat, khi tạo chat mới hoặc khi người dùng đổi tên chat.
 
 ---
 
@@ -111,7 +111,7 @@
 - [x] **[Khởi tạo]** Tạo file nhật ký `REQUIREMENTS_LOG.md` liệt kê đầy đủ nhu cầu người dùng và đầu việc có checkbox theo dõi tiến độ.
 - [x] **[Phase 1]** Tạo script đóng gói tự động (`npm run package:all`) xuất gói `.zip` cho cả Firefox và Chrome vào thư mục `releases/`, sau đó cập nhật checkbox, commit, tag `v0.1.0-phase1` và push lên GitHub.
 - [x] **[Phase 2]** Tự động build + đóng gói Firefox & Chrome, cập nhật `REQUIREMENTS_LOG.md`, commit, tag `v0.2.0-phase2` và push lên GitHub.
-- [ ] **[Phase 3]** Tự động build + đóng gói Firefox & Chrome, cập nhật `REQUIREMENTS_LOG.md`, commit, tag `v0.3.0-phase3` và push lên GitHub.
+- [x] **[Phase 3]** Tự động build + đóng gói Firefox & Chrome, cập nhật `REQUIREMENTS_LOG.md`, commit, tag `v0.3.0-phase3` và push lên GitHub.
 - [ ] **[Phase 4]** Tự động build production + đóng gói cuối cùng cho Firefox & Chrome, cập nhật hoàn tất `REQUIREMENTS_LOG.md`, commit, tag `v1.0.0` và push lên GitHub.
 
 ---
@@ -136,3 +136,9 @@
   - Xây dựng `src/core/colorRenderer.ts` và `src/ui/styles.css` gắn viền trái `border-left: 3px solid` + `padding-left` qua thuộc tính `data-idea-sorter-color` (không động tới `class` của Angular), kèm nút chấm tròn siêu nhỏ khi hover đặt lệch trái nút 3 chấm gốc của Gemini.
   - Xây dựng `src/ui/contextMenu.ts` kích hoạt bằng chuột phải (`Shift + Chuột phải` giữ menu gốc trình duyệt) hoặc nút chấm tròn hover, hỗ trợ chọn màu nhanh, chọn màu tùy chỉnh (`<input type="color">`) và xóa màu.
   - Kiểm thử tự động 13/13 test Vitest pass (`store.test.ts`, `colorTagging.test.ts`, `domScanner.test.ts`), đóng gói tự động `releases/phase-2/tool-idea-sorter-0.2.0-firefox.zip` & `releases/phase-2/tool-idea-sorter-0.2.0-chrome.zip`, đẩy mã nguồn + tag `v0.2.0-phase2` lên GitHub.
+- **2026-12-17 — Hoàn tất Phase 3 (`v0.3.0-phase3`):**
+  - Mở rộng `src/storage/store.ts` với đầy đủ CRUD cho `Folder`, `AutoRule`, gán chat vào folder (`manualOverride`), batch `applyAutoAssignments` và tự dọn dẹp liên kết khi xóa folder.
+  - Xây dựng `src/core/layoutEngine.ts` + `src/ui/folderHeader.ts` theo chiến lược **Non-Destructive Flat-List** (`display: flex; flex-direction: column;`, CSS `order` theo dải `10000`, ẩn bằng `display: none !important`, tuyệt đối không re-parent thẻ chat hay `<mat-menu>` của Angular).
+  - Xây dựng `src/core/autoRuleEngine.ts` (khớp tiền tố dài nhất trước như `pkm-content-` trước `pkm-`, `animation-3d-` trước `animation-`, tôn trọng `manualOverride`).
+  - Xây dựng `src/ui/toolbarActions.ts` (2 nút `+ Folder` và `Auto-Rules` ngay bên trái icon phễu lọc `filter_alt` cùng modal tối giản Dark/Light Mode) và nâng cấp `src/ui/contextMenu.ts` hỗ trợ gán/gỡ chat vào Folder + tạo nhanh Folder mới.
+  - Kiểm thử tự động 19/19 test Vitest pass trên DOM thực tế (`DOM02.html`), đóng gói tự động `releases/phase-3/tool-idea-sorter-0.3.0-firefox.zip` & `releases/phase-3/tool-idea-sorter-0.3.0-chrome.zip`, đẩy mã nguồn + tag `v0.3.0-phase3` lên GitHub.

@@ -104,6 +104,8 @@ describe('Left-border color tagging & Context Menu on real DOM02.html', () => {
             menu.open({
               chat,
               currentColor: resolveChatColor(state, chat.chatId),
+              currentFolderId: state.chats[chat.chatId]?.folderId ?? null,
+              folders: state.folders,
               x: rect.right + 4,
               y: rect.bottom + 4,
             });
@@ -120,6 +122,8 @@ describe('Left-border color tagging & Context Menu on real DOM02.html', () => {
           menu.open({
             chat,
             currentColor: resolveChatColor(state, chat.chatId),
+            currentFolderId: state.chats[chat.chatId]?.folderId ?? null,
+            folders: state.folders,
             x: rect.right + 4,
             y: rect.bottom + 4,
           });
@@ -163,6 +167,8 @@ describe('Left-border color tagging & Context Menu on real DOM02.html', () => {
         menu.open({
           chat,
           currentColor: resolveChatColor(reloadedState, chat.chatId),
+          currentFolderId: reloadedState.chats[chat.chatId]?.folderId ?? null,
+          folders: reloadedState.folders,
           x: rect.right + 4,
           y: rect.bottom + 4,
         });
@@ -177,6 +183,9 @@ describe('Left-border color tagging & Context Menu on real DOM02.html', () => {
     menu.open({
       chat: reloadedChats[1],
       currentColor: resolveChatColor(reloadedState, reloadedChats[1].chatId),
+      currentFolderId:
+        reloadedState.chats[reloadedChats[1].chatId]?.folderId ?? null,
+      folders: reloadedState.folders,
       x: 100,
       y: 100,
     });
@@ -195,7 +204,14 @@ describe('Left-border color tagging & Context Menu on real DOM02.html', () => {
     const chats = scanChatsInContainer(container);
     const menu = new ChatContextMenu({ onSelectColor: () => {} });
 
-    menu.open({ chat: chats[0], currentColor: null, x: 50, y: 50 });
+    menu.open({
+      chat: chats[0],
+      currentColor: null,
+      currentFolderId: null,
+      folders: [],
+      x: 50,
+      y: 50,
+    });
     expect(menu.isOpen()).toBe(true);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));

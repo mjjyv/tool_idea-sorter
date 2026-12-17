@@ -1,16 +1,23 @@
 import { COLOR_PRESETS, normalizeHexColor } from '../config/colors';
 import { EXTENSION_ATTRS } from '../config/selectors';
-import type { ScannedChat } from '../types/schema';
+import type { Folder, ScannedChat } from '../types/schema';
 
 export interface ContextMenuOpenRequest {
   chat: ScannedChat;
   currentColor: string | null;
+  currentFolderId: string | null;
+  folders: readonly Folder[];
   x: number;
   y: number;
 }
 
 export interface ContextMenuCallbacks {
   onSelectColor: (chatId: string, color: string | null) => void | Promise<void>;
+  onSelectFolder?: (
+    chatId: string,
+    folderId: string | null,
+  ) => void | Promise<void>;
+  onRequestCreateFolder?: (chatId: string) => void;
 }
 
 const VIEWPORT_MARGIN = 8;
@@ -43,13 +50,12 @@ export class ChatContextMenu {
     header.title = request.chat.title || request.chat.chatId;
     menu.appendChild(header);
 
-    // Section label
+    // Section 1: Left-border color tagging
     const sectionLabel = document.createElement('div');
     sectionLabel.className = 'idea-sorter-menu-section-label';
     sectionLabel.textContent = 'Viền màu trái';
     menu.appendChild(sectionLabel);
 
-    // Preset swatch grid
     const grid = document.createElement('div');
     grid.className = 'idea-sorter-swatch-grid';
 
@@ -80,9 +86,8 @@ export class ChatContextMenu {
 
     menu.appendChild(grid);
 
-    // Actions footer: custom color picker + clear color
-    const actions = document.createElement('div');
-    actions.className = 'idea-sorter-menu-actions';
+    const colorActions = document.createElement('div');
+    colorActions.className = 'idea-sorter-menu-actions';
 
     const customLabel = document.createElement('label');
     customLabel.className = 'idea-sorter-menu-btn';
@@ -107,7 +112,7 @@ export class ChatContextMenu {
     });
 
     customLabel.appendChild(colorInput);
-    actions.appendChild(customLabel);
+    colorActions.appendChild(customLabel);
 
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
@@ -122,10 +127,115 @@ export class ChatContextMenu {
       this.close();
     });
 
-    actions.appendChild(clearBtn);
-    menu.appendChild(actions);
+    colorActions.appendChild(clearBtn);
+    menu.appendChild(colorActions);
 
-    // Mount off-screen first, measure, and clamp inside viewport
+    // Section 2: Inline Folder assignment (Phase 3)
+    if (this.callbacks.onSelectFolder) {
+      const folderSection = document.createElement('div');
+      folderSection.className = 'idea-sorter-menu-section';
+
+      const folderLabel = document.createElement('div');
+      folderLabel.className = 'idea-sorter-menu-section-label';
+      folderLabel.textContent = 'Thư mục';
+      folderSection.appendChild(folderLabel);
+
+      const folderList = document.createElement('div');
+      folderList.className = 'idea-sorter-menu-folder-list';
+
+      const uncatBtn = document.createElement('button');
+      uncatBtn.type = 'button';
+      uncatBtn.className = 'idea-sorter-menu-btn';
+      uncatBtn.setAttribute('role', 'menuitemradio');
+      uncatBtn.setAttribute(
+        'aria-checked',
+        request.currentFolderId === null ? 'true' : 'false',
+      );
+      uncatBtn.innerHTML = '';
+      const uncatLeft = document.createElement('span');
+      uncatLeft.className = 'idea-sorter-menu-folder-item';
+      uncatLeft.textContent = 'Chưa phân loại';
+      uncatBtn.appendChild(uncatLeft);
+      if (request.currentFolderId === null) {
+        const check = document.createElement('span');
+        check.className = 'idea-sorter-menu-check';
+        check.textContent = '✓';
+        uncatBtn.appendChild(check);
+      }
+      uncatBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void this.callbacks.onSelectFolder?.(request.chat.chatId, null);
+        this.close();
+      });
+      folderList.appendChild(uncatBtn);
+
+      const sortedFolders = [...request.folders].sort(
+        (a, b) => a.order - b.order || a.createdAt - b.createdAt,
+      );
+
+      for (const folder of sortedFolders) {
+        const isAssigned = request.currentFolderId === folder.id;
+        const folderBtn = document.createElement('button');
+        folderBtn.type = 'button';
+        folderBtn.className = 'idea-sorter-menu-btn';
+        folderBtn.setAttribute('role', 'menuitemradio');
+        folderBtn.setAttribute('aria-checked', isAssigned ? 'true' : 'false');
+
+        const left = document.createElement('span');
+        left.className = 'idea-sorter-menu-folder-item';
+
+        const dot = document.createElement('span');
+        dot.className = 'idea-sorter-folder-dot';
+        dot.style.backgroundColor = folder.color;
+        left.appendChild(dot);
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'idea-sorter-menu-folder-name';
+        nameSpan.textContent = folder.name;
+        nameSpan.title = folder.name;
+        left.appendChild(nameSpan);
+
+        folderBtn.appendChild(left);
+
+        if (isAssigned) {
+          const check = document.createElement('span');
+          check.className = 'idea-sorter-menu-check';
+          check.textContent = '✓';
+          folderBtn.appendChild(check);
+        }
+
+        folderBtn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          void this.callbacks.onSelectFolder?.(request.chat.chatId, folder.id);
+          this.close();
+        });
+
+        folderList.appendChild(folderBtn);
+      }
+
+      folderSection.appendChild(folderList);
+
+      if (this.callbacks.onRequestCreateFolder) {
+        const createBtn = document.createElement('button');
+        createBtn.type = 'button';
+        createBtn.className = 'idea-sorter-menu-btn idea-sorter-menu-btn--muted';
+        createBtn.setAttribute('role', 'menuitem');
+        createBtn.textContent = '+ Tạo thư mục mới...';
+        createBtn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          this.close();
+          this.callbacks.onRequestCreateFolder?.(request.chat.chatId);
+        });
+        folderSection.appendChild(createBtn);
+      }
+
+      menu.appendChild(folderSection);
+    }
+
+    // Mount, measure, and clamp inside viewport
     menu.style.left = `${request.x}px`;
     menu.style.top = `${request.y}px`;
     document.body.appendChild(menu);
@@ -187,12 +297,10 @@ export class ChatContextMenu {
       this.close();
     };
 
-    // Defer pointer listener by one microtask so the opening click doesn't close immediately
     let active = false;
-    const arm = () => {
+    queueMicrotask(() => {
       active = true;
-    };
-    queueMicrotask(arm);
+    });
 
     const guardedPointerDown = (event: Event) => {
       if (!active) return;
