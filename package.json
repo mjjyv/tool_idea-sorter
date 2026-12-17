@@ -1,0 +1,28 @@
+{
+  "name": "tool-idea-sorter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimalist Gemini Web sidebar organizer with left-border color tagging, inline folders, and prefix auto-rules (Firefox & Chrome MV3).",
+  "scripts": {
+    "dev": "wxt -b firefox",
+    "dev:chrome": "wxt",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "build:chrome": "wxt build -b chrome",
+    "zip:firefox": "wxt zip -b firefox",
+    "zip:chrome": "wxt zip -b chrome",
+    "package:all": "node scripts/package-phase.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "happy-dom": "^16.7.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5",
+    "wxt": "^0.19.29"
+  }
+}
