@@ -14,7 +14,7 @@
 | **Phase 1** | Khởi tạo WXT, Khảo sát DOM thực tế (`DOM01`/`DOM02`), Scanner & Pipeline Đóng gói/GitHub | Hoàn thành | `v0.1.1-phase1` | `releases/phase-1/tool-idea-sorter-0.1.1-firefox.zip` | `releases/phase-1/tool-idea-sorter-0.1.1-chrome.zip` |
 | **Phase 2** | Gắn màu viền trái (`border-left`), Lưu trữ bền vững & Menu tương tác | Hoàn thành | `v0.2.0-phase2` | `releases/phase-2/tool-idea-sorter-0.2.0-firefox.zip` | `releases/phase-2/tool-idea-sorter-0.2.0-chrome.zip` |
 | **Phase 3** | Thư mục trực tiếp (Non-Destructive Flat-List) & Auto-Rule theo tiền tố | Hoàn thành | `v0.3.0-phase3` | `releases/phase-3/tool-idea-sorter-0.3.0-firefox.zip` | `releases/phase-3/tool-idea-sorter-0.3.0-chrome.zip` |
-| **Phase 4** | Export/Import JSON, Kiểm thử đa trình duyệt & Hoàn thiện Production | Chưa bắt đầu | `v1.0.0` | — | — |
+| **Phase 4** | Export/Import JSON, Kiểm thử đa trình duyệt & Hoàn thiện Production | Hoàn thành | `v1.0.0` | `releases/phase-4/tool-idea-sorter-1.0.0-firefox.zip` | `releases/phase-4/tool-idea-sorter-1.0.0-chrome.zip` |
 
 ---
 
@@ -27,8 +27,8 @@
 - [x] **[Phase 1]** Khởi tạo dự án WXT + TypeScript tại thư mục gốc, cấu hình `.gitignore` chuẩn (`node_modules/`, `.wxt/`, `.output/`).
 - [x] **[Phase 1]** Cấu hình `wxt.config.ts` với `matches: ['https://gemini.google.com/*']`, quyền tối thiểu (`storage`), và `browser_specific_settings.gecko` cho Firefox.
 - [x] **[Phase 1]** Khai báo schema dữ liệu lõi trong `src/types/schema.ts` (`ScannedChat`, `Folder`, `ChatMeta`, `AutoRule`, `StorageState`).
-- [ ] **[Phase 4]** Kiểm tra và tinh chỉnh manifest đầu ra của cả Firefox và Chrome MV3 đảm bảo không cần sửa code thủ công giữa 2 trình duyệt.
-- [ ] **[Phase 4]** Cập nhật hướng dẫn cài đặt & sử dụng trong `README.md` cho cả Firefox (`about:debugging` / `.zip`) và Chrome (`chrome://extensions`).
+- [x] **[Phase 4]** Kiểm tra và tinh chỉnh manifest đầu ra của cả Firefox và Chrome MV3 đảm bảo không cần sửa code thủ công giữa 2 trình duyệt.
+- [x] **[Phase 4]** Cập nhật hướng dẫn cài đặt & sử dụng trong `README.md` cho cả Firefox (`about:debugging` / `.zip`) và Chrome (`chrome://extensions`).
 
 ---
 
@@ -44,7 +44,7 @@
 - [x] **[Phase 1]** Triển khai hàm trích xuất `chatId` bền vững từ `href` bằng regex `/\/app\/([a-zA-Z0-9_-]+)/` (hỗ trợ `/u/0/`, `/u/1/`, fallback từ `data-conversation-id`, không dùng tiêu đề/vị trí DOM làm key).
 - [x] **[Phase 1]** Xây dựng `src/core/domScanner.ts` kèm `MutationObserver` có debounce (~150ms) để tự động quét lại khi cuộn tải thêm lịch sử (infinite scroll), tạo chat mới, đổi tên hoặc xóa chat.
 - [x] **[Phase 1]** Kết nối `src/entrypoints/content.ts` để khởi chạy scanner an toàn trên SPA (tự gắn lại khi sidebar render trễ hoặc chuyển route), log danh sách `{ chatId, title }` phục vụ nghiệm thu Phase 1.
-- [ ] **[Phase 1–4]** Bảo toàn 100% hành vi gốc của Gemini (click mở chat, menu 3 chấm đổi tên/ghim/xóa, bộ lọc gốc, không phát sinh lỗi console).
+- [x] **[Phase 1–4]** Bảo toàn 100% hành vi gốc của Gemini (click mở chat, menu 3 chấm đổi tên/ghim/xóa, bộ lọc gốc, không phát sinh lỗi console).
 
 ---
 
@@ -95,10 +95,10 @@
 > *Nguồn: `SPEC.md`, `IMPLEMENTATION_PLAN.md`*  
 > Cho phép xuất và nhập file `.json` chứa toàn bộ cấu trúc Folder, màu viền chat và Auto-Rule để sao lưu và đồng bộ thủ công giữa Firefox và Chrome.
 
-- [ ] **[Phase 4]** Xây dựng logic Export JSON trong `src/storage/store.ts` (kèm `schemaVersion`, `exportedAt`, `folders`, `chats`, `autoRules`).
-- [ ] **[Phase 4]** Xây dựng logic Import JSON với kiểm tra cấu trúc (validation) chặt chẽ, chống dữ liệu lỗi và hỗ trợ chọn chế độ **Ghi đè (Replace)** hoặc **Gộp (Merge)**.
-- [ ] **[Phase 4]** Tích hợp nút Export/Import JSON trực tiếp vào `src/ui/toolbarActions.ts` cạnh icon phễu lọc ở dòng `Tất cả`.
-- [ ] **[Phase 4]** Kiểm chứng xuất JSON từ Firefox và nhập lại trên Chrome (và ngược lại) khôi phục 100% cấu trúc & màu sắc.
+- [x] **[Phase 4]** Xây dựng logic Export JSON trong `src/storage/store.ts` (kèm `schemaVersion`, `exportedAt`, `folders`, `chats`, `autoRules`).
+- [x] **[Phase 4]** Xây dựng logic Import JSON với kiểm tra cấu trúc (validation) chặt chẽ, chống dữ liệu lỗi và hỗ trợ chọn chế độ **Ghi đè (Replace)** hoặc **Gộp (Merge)**.
+- [x] **[Phase 4]** Tích hợp nút Export/Import JSON trực tiếp vào `src/ui/toolbarActions.ts` cạnh icon phễu lọc ở dòng `Tất cả`.
+- [x] **[Phase 4]** Kiểm chứng xuất JSON từ Firefox và nhập lại trên Chrome (và ngược lại) khôi phục 100% cấu trúc & màu sắc.
 
 ---
 
@@ -112,7 +112,7 @@
 - [x] **[Phase 1]** Tạo script đóng gói tự động (`npm run package:all`) xuất gói `.zip` cho cả Firefox và Chrome vào thư mục `releases/`, sau đó cập nhật checkbox, commit, tag `v0.1.0-phase1` và push lên GitHub.
 - [x] **[Phase 2]** Tự động build + đóng gói Firefox & Chrome, cập nhật `REQUIREMENTS_LOG.md`, commit, tag `v0.2.0-phase2` và push lên GitHub.
 - [x] **[Phase 3]** Tự động build + đóng gói Firefox & Chrome, cập nhật `REQUIREMENTS_LOG.md`, commit, tag `v0.3.0-phase3` và push lên GitHub.
-- [ ] **[Phase 4]** Tự động build production + đóng gói cuối cùng cho Firefox & Chrome, cập nhật hoàn tất `REQUIREMENTS_LOG.md`, commit, tag `v1.0.0` và push lên GitHub.
+- [x] **[Phase 4]** Tự động build production + đóng gói cuối cùng cho Firefox & Chrome, cập nhật hoàn tất `REQUIREMENTS_LOG.md`, commit, tag `v1.0.0` và push lên GitHub.
 
 ---
 
@@ -142,3 +142,8 @@
   - Xây dựng `src/core/autoRuleEngine.ts` (khớp tiền tố dài nhất trước như `pkm-content-` trước `pkm-`, `animation-3d-` trước `animation-`, tôn trọng `manualOverride`).
   - Xây dựng `src/ui/toolbarActions.ts` (2 nút `+ Folder` và `Auto-Rules` ngay bên trái icon phễu lọc `filter_alt` cùng modal tối giản Dark/Light Mode) và nâng cấp `src/ui/contextMenu.ts` hỗ trợ gán/gỡ chat vào Folder + tạo nhanh Folder mới.
   - Kiểm thử tự động 19/19 test Vitest pass trên DOM thực tế (`DOM02.html`), đóng gói tự động `releases/phase-3/tool-idea-sorter-0.3.0-firefox.zip` & `releases/phase-3/tool-idea-sorter-0.3.0-chrome.zip`, đẩy mã nguồn + tag `v0.3.0-phase3` lên GitHub.
+- **2026-12-17 — Hoàn tất Phase 4 & Phát hành Production (`v1.0.0`):**
+  - Hoàn thiện Export/Import JSON trong `src/storage/store.ts` (`buildExportPayload`, `parseImportPayload` với validation chặt chẽ, `mergeStorageStates` chống trùng lặp tên thư mục và tự ánh xạ lại tham chiếu, hỗ trợ 2 chế độ **Ghi đè (Replace)** và **Gộp (Merge)**).
+  - Nâng cấp hộp thoại trong `src/ui/toolbarActions.ts` thành 2 tab gọn nhẹ (**Quy tắc tự động** & **Sao lưu (JSON)**) ngay tại nút toolbar bên cạnh icon phễu lọc `filter_alt`.
+  - Kiểm định manifest đầu ra của cả Firefox (`manifest_version: 2` + `browser_specific_settings.gecko`) và Chrome (`manifest_version: 3` + `host_permissions`), cập nhật tài liệu hướng dẫn đầy đủ trong `README.md`.
+  - Kiểm thử tự động 23/23 test Vitest pass (`backup.test.ts`, `autoRuleEngine.test.ts`, `layoutEngine.test.ts`, `store.test.ts`, `colorTagging.test.ts`, `domScanner.test.ts`), đóng gói production `releases/phase-4/tool-idea-sorter-1.0.0-firefox.zip` & `releases/phase-4/tool-idea-sorter-1.0.0-chrome.zip`, đẩy mã nguồn + tag `v1.0.0` lên GitHub.

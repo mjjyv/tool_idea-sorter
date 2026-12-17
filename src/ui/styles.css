@@ -702,3 +702,89 @@ body.dark-theme,
   font-size: 12px;
   color: var(--is-text-muted);
 }
+
+/* --------------------------------------------------------------------------
+   Settings Tabs & JSON Backup Panel (Phase 4)
+   -------------------------------------------------------------------------- */
+
+.idea-sorter-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--is-border);
+}
+
+.idea-sorter-tab-btn {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--is-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.idea-sorter-tab-btn:hover {
+  background: var(--is-surface-hover);
+  color: var(--is-text);
+}
+
+.idea-sorter-tab-btn[aria-selected='true'] {
+  background: var(--is-surface-hover);
+  color: var(--is-text);
+  border-color: var(--is-border);
+}
+
+.idea-sorter-backup-stats {
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 7px;
+  border: 1px solid var(--is-border);
+  background: var(--is-surface-input);
+  font-size: 12px;
+  color: var(--is-text-muted);
+}
+
+.idea-sorter-backup-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--is-border);
+}
+
+.idea-sorter-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--is-text);
+}
+
+.idea-sorter-hidden-file {
+  display: none;
+}
+
+.idea-sorter-status {
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.idea-sorter-status[data-kind='success'] {
+  background: rgba(52, 168, 83, 0.14);
+  border: 1px solid rgba(52, 168, 83, 0.35);
+  color: var(--is-text);
+}
+
+.idea-sorter-status[data-kind='error'] {
+  background: rgba(234, 67, 53, 0.14);
+  border: 1px solid rgba(234, 67, 53, 0.4);
+  color: var(--is-danger);
+}

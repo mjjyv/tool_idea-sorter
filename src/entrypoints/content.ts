@@ -39,7 +39,7 @@ export default defineContentScript({
 
     const store = createStore();
 
-    document.documentElement.setAttribute('data-idea-sorter-active', 'phase-3');
+    document.documentElement.setAttribute('data-idea-sorter-active', '1.0.0');
     console.log(`${LOG_PREFIX} Loaded on ${window.location.href}`);
 
     const folderCallbacks = {
@@ -104,6 +104,14 @@ export default defineContentScript({
         applyRender();
       },
       onReapplyAutoRules: async () => runAutoRules(),
+      onExportJson: async () => store.exportJson(),
+      onImportJson: async (rawJson, mode) => {
+        const res = await store.importJson(rawJson, mode);
+        currentState = res.state;
+        applyRender();
+        await runAutoRules();
+        return res.stats;
+      },
     });
 
     const openMenuForChat = (chat: ScannedChat, x: number, y: number) => {

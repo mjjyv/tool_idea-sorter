@@ -5,9 +5,22 @@ import {
   SCHEMA_VERSION,
   type AutoRule,
   type ChatMeta,
+  type ExportPayload,
   type Folder,
   type StorageState,
 } from '../types/schema';
+
+export type ImportMode = 'replace' | 'merge';
+
+export interface ImportStats {
+  folders: number;
+  chats: number;
+  autoRules: number;
+}
+
+export type ParseImportResult =
+  | { ok: true; state: StorageState; stats: ImportStats }
+  | { ok: false; error: string };
 
 export const STORAGE_KEY = 'local:ideaSorterState' as const;
 
@@ -64,6 +77,11 @@ export interface IdeaSorterStore {
   ): Promise<StorageState>;
   deleteAutoRule(ruleId: string): Promise<StorageState>;
   applyAutoAssignments(assignments: AutoAssignment[]): Promise<StorageState>;
+  exportJson(): Promise<string>;
+  importJson(
+    rawJson: string,
+    mode?: ImportMode,
+  ): Promise<{ state: StorageState; stats: ImportStats }>;
   watch(callback: (state: StorageState) => void): () => void;
 }
 
@@ -171,6 +189,213 @@ export function normalizeStorageState(raw: unknown): StorageState {
     updatedAt:
       typeof candidate.updatedAt === 'number' ? candidate.updatedAt : Date.now(),
   };
+}
+
+/**
+ * Builds a portable JSON backup payload for syncing between Firefox and Chrome.
+ */
+export function buildExportPayload(state: StorageState): ExportPayload {
+  const normalized = normalizeStorageState(state);
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    source: 'gemini-idea-sorter',
+    state: normalized,
+  };
+}
+
+/**
+ * Parses and strictly validates an imported JSON backup string.
+ */
+export function parseImportPayload(rawJson: string): ParseImportResult {
+  if (typeof rawJson !== 'string' || rawJson.trim().length === 0) {
+    return { ok: false, error: 'Tệp JSON rỗng.' };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return {
+      ok: false,
+      error: 'Không thể đọc tệp JSON (cú pháp JSON không hợp lệ).',
+    };
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {
+      ok: false,
+      error: 'Cấu trúc tệp sao lưu không hợp lệ (cần đối tượng JSON).',
+    };
+  }
+
+  const record = parsed as Record<string, unknown>;
+  let rawState: unknown;
+
+  if ('state' in record && record.state && typeof record.state === 'object') {
+    if (
+      typeof record.source === 'string' &&
+      record.source !== 'gemini-idea-sorter'
+    ) {
+      return {
+        ok: false,
+        error: `Nguồn sao lưu không khớp ("${record.source}").`,
+      };
+    }
+    if (
+      typeof record.schemaVersion === 'number' &&
+      record.schemaVersion > SCHEMA_VERSION
+    ) {
+      return {
+        ok: false,
+        error: `Phiên bản schema (${record.schemaVersion}) mới hơn phiên bản extension hiện tại (${SCHEMA_VERSION}).`,
+      };
+    }
+    rawState = record.state;
+  } else {
+    rawState = record;
+  }
+
+  if (!rawState || typeof rawState !== 'object' || Array.isArray(rawState)) {
+    return { ok: false, error: 'Thiếu dữ liệu trạng thái (state) hợp lệ.' };
+  }
+
+  const stateRecord = rawState as Record<string, unknown>;
+  const hasValidStructure =
+    Array.isArray(stateRecord.folders) &&
+    stateRecord.chats !== null &&
+    typeof stateRecord.chats === 'object' &&
+    !Array.isArray(stateRecord.chats) &&
+    Array.isArray(stateRecord.autoRules);
+
+  if (!hasValidStructure) {
+    return {
+      ok: false,
+      error:
+        'Tệp JSON thiếu các trường bắt buộc (folders, chats, autoRules) của Gemini Idea Sorter.',
+    };
+  }
+
+  if (
+    typeof stateRecord.schemaVersion === 'number' &&
+    stateRecord.schemaVersion > SCHEMA_VERSION
+  ) {
+    return {
+      ok: false,
+      error: `Phiên bản schema (${stateRecord.schemaVersion}) không được hỗ trợ.`,
+    };
+  }
+
+  const normalized = normalizeStorageState(stateRecord);
+  return {
+    ok: true,
+    state: normalized,
+    stats: {
+      folders: normalized.folders.length,
+      chats: Object.keys(normalized.chats).length,
+      autoRules: normalized.autoRules.length,
+    },
+  };
+}
+
+/**
+ * Losslessly merges an incoming StorageState into the current state,
+ * deduplicating folders (by ID or case-insensitive name) and remapping references.
+ */
+export function mergeStorageStates(
+  current: StorageState,
+  incoming: StorageState,
+): StorageState {
+  const base = cloneState(normalizeStorageState(current));
+  const next = normalizeStorageState(incoming);
+
+  const folderById = new Map(base.folders.map((f) => [f.id, f]));
+  const folderIdByLowerName = new Map(
+    base.folders.map((f) => [f.name.trim().toLowerCase(), f.id]),
+  );
+  const incomingFolderIdMap = new Map<string, string>();
+
+  let maxOrder = base.folders.reduce((max, f) => Math.max(max, f.order), -1);
+
+  for (const incFolder of next.folders) {
+    const existingById = folderById.get(incFolder.id);
+    if (existingById) {
+      incomingFolderIdMap.set(incFolder.id, existingById.id);
+      if (incFolder.updatedAt >= existingById.updatedAt) {
+        existingById.name = incFolder.name;
+        existingById.color = incFolder.color;
+        existingById.collapsed = incFolder.collapsed;
+        existingById.updatedAt = incFolder.updatedAt;
+      }
+      continue;
+    }
+
+    const existingIdByName = folderIdByLowerName.get(
+      incFolder.name.trim().toLowerCase(),
+    );
+    if (existingIdByName) {
+      incomingFolderIdMap.set(incFolder.id, existingIdByName);
+      continue;
+    }
+
+    maxOrder += 1;
+    const added: Folder = {
+      ...incFolder,
+      order: maxOrder,
+    };
+    base.folders.push(added);
+    folderById.set(added.id, added);
+    folderIdByLowerName.set(added.name.trim().toLowerCase(), added.id);
+    incomingFolderIdMap.set(incFolder.id, added.id);
+  }
+
+  // Merge chat metadata (newer timestamp wins on conflict)
+  for (const [chatId, incMeta] of Object.entries(next.chats)) {
+    const mappedFolderId =
+      typeof incMeta.folderId === 'string'
+        ? (incomingFolderIdMap.get(incMeta.folderId) ?? incMeta.folderId)
+        : incMeta.folderId;
+
+    const existing = base.chats[chatId];
+    if (!existing || incMeta.updatedAt >= existing.updatedAt) {
+      base.chats[chatId] = {
+        ...existing,
+        ...incMeta,
+        chatId,
+        ...(mappedFolderId !== undefined ? { folderId: mappedFolderId } : {}),
+      };
+    }
+  }
+
+  // Merge AutoRules (deduplicate by ID or normalized prefix + target folder + caseSensitive)
+  const existingRuleIds = new Set(base.autoRules.map((r) => r.id));
+  const existingRuleKeys = new Set(
+    base.autoRules.map(
+      (r) =>
+        `${r.caseSensitive ? r.prefix : r.prefix.toLowerCase()}::${r.folderId}::${r.caseSensitive ? '1' : '0'}`,
+    ),
+  );
+
+  for (const incRule of next.autoRules) {
+    const mappedFolderId =
+      incomingFolderIdMap.get(incRule.folderId) ?? incRule.folderId;
+    const dedupKey = `${incRule.caseSensitive ? incRule.prefix : incRule.prefix.toLowerCase()}::${mappedFolderId}::${incRule.caseSensitive ? '1' : '0'}`;
+
+    if (existingRuleIds.has(incRule.id) || existingRuleKeys.has(dedupKey)) {
+      continue;
+    }
+
+    const addedRule: AutoRule = {
+      ...incRule,
+      folderId: mappedFolderId,
+    };
+    base.autoRules.push(addedRule);
+    existingRuleIds.add(addedRule.id);
+    existingRuleKeys.add(dedupKey);
+  }
+
+  base.updatedAt = Date.now();
+  return normalizeStorageState(base);
 }
 
 /**
@@ -586,6 +811,38 @@ export function createStore(
     });
   };
 
+  const exportJson = async (): Promise<string> => {
+    const state = await getState();
+    const payload = buildExportPayload(state);
+    return JSON.stringify(payload, null, 2);
+  };
+
+  const importJson = async (
+    rawJson: string,
+    mode: ImportMode = 'replace',
+  ): Promise<{ state: StorageState; stats: ImportStats }> => {
+    const parsed = parseImportPayload(rawJson);
+    if (!parsed.ok) {
+      throw new Error(parsed.error);
+    }
+
+    const state =
+      mode === 'merge'
+        ? await updateState((current) =>
+            mergeStorageStates(current, parsed.state),
+          )
+        : await setState(parsed.state);
+
+    return {
+      state,
+      stats: {
+        folders: state.folders.length,
+        chats: Object.keys(state.chats).length,
+        autoRules: state.autoRules.length,
+      },
+    };
+  };
+
   const watch = (callback: (state: StorageState) => void): (() => void) => {
     return adapter.watch((newValue) => {
       callback(normalizeStorageState(newValue));
@@ -606,6 +863,8 @@ export function createStore(
     updateAutoRule,
     deleteAutoRule,
     applyAutoAssignments,
+    exportJson,
+    importJson,
     watch,
   };
 }
