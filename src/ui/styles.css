@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Gemini Idea Sorter — Minimalist Styles (Dark & Light Mode Adaptive)
+   Inherits Gemini Web CSS variables with safe fallbacks; zero flashy motion.
+   ========================================================================== */
+
+:root {
+  --is-surface: var(
+    --gem-sys-color--surface-container-high,
+    var(--bard-color-surface-container-high, #f0f4f9)
+  );
+  --is-surface-hover: var(
+    --gem-sys-color--surface-container-highest,
+    var(--bard-color-surface-container-highest, #e3e7ed)
+  );
+  --is-text: var(
+    --gem-sys-color--on-surface,
+    var(--bard-color-on-surface, #1f1f1f)
+  );
+  --is-text-muted: var(
+    --gem-sys-color--on-surface-variant,
+    var(--bard-color-on-surface-variant, #5f6368)
+  );
+  --is-border: var(
+    --gem-sys-color--outline-variant,
+    var(--bard-color-outline-variant, rgba(0, 0, 0, 0.14))
+  );
+  --is-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --is-surface: var(
+      --gem-sys-color--surface-container-high,
+      var(--bard-color-surface-container-high, #282a2c)
+    );
+    --is-surface-hover: var(
+      --gem-sys-color--surface-container-highest,
+      var(--bard-color-surface-container-highest, #333537)
+    );
+    --is-text: var(
+      --gem-sys-color--on-surface,
+      var(--bard-color-on-surface, #e3e3e3)
+    );
+    --is-text-muted: var(
+      --gem-sys-color--on-surface-variant,
+      var(--bard-color-on-surface-variant, #9aa0a6)
+    );
+    --is-border: var(
+      --gem-sys-color--outline-variant,
+      var(--bard-color-outline-variant, rgba(255, 255, 255, 0.14))
+    );
+    --is-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+}
+
+body.dark-theme,
+.dark-theme {
+  --is-surface: var(
+    --gem-sys-color--surface-container-high,
+    var(--bard-color-surface-container-high, #282a2c)
+  );
+  --is-surface-hover: var(
+    --gem-sys-color--surface-container-highest,
+    var(--bard-color-surface-container-highest, #333537)
+  );
+  --is-text: var(
+    --gem-sys-color--on-surface,
+    var(--bard-color-on-surface, #e3e3e3)
+  );
+  --is-text-muted: var(
+    --gem-sys-color--on-surface-variant,
+    var(--bard-color-on-surface-variant, #9aa0a6)
+  );
+  --is-border: var(
+    --gem-sys-color--outline-variant,
+    var(--bard-color-outline-variant, rgba(255, 255, 255, 0.14))
+  );
+  --is-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   Left-Border Tagging directly on Gemini's native conversation item
+   -------------------------------------------------------------------------- */
+
+[data-idea-sorter-chat-id] {
+  position: relative;
+}
+
+[data-idea-sorter-color] {
+  border-left: 3px solid var(--idea-sorter-color) !important;
+  padding-left: 4px !important;
+  box-sizing: border-box !important;
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Tiny hover dot button (positioned left of native 3-dot actions button)
+   -------------------------------------------------------------------------- */
+
+.idea-sorter-dot-btn {
+  position: absolute;
+  right: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--is-text-muted);
+}
+
+[data-idea-sorter-chat-id]:hover > .idea-sorter-dot-btn,
+[data-idea-sorter-chat-id]:focus-within > .idea-sorter-dot-btn,
+.idea-sorter-dot-btn:focus-visible {
+  opacity: 0.8;
+  pointer-events: auto;
+}
+
+.idea-sorter-dot-btn:hover,
+.idea-sorter-dot-btn:focus-visible {
+  opacity: 1;
+  background: var(--is-surface-hover);
+  outline: none;
+}
+
+.idea-sorter-dot-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  background: transparent;
+}
+
+.idea-sorter-dot-btn[data-has-color='true'] .idea-sorter-dot-indicator {
+  border-color: transparent;
+  background: var(--idea-sorter-dot-color);
+}
+
+/* --------------------------------------------------------------------------
+   Minimalist Context Menu (Right-click or Hover Dot)
+   -------------------------------------------------------------------------- */
+
+.idea-sorter-menu {
+  position: fixed;
+  z-index: 2147483640;
+  width: 216px;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--is-surface);
+  color: var(--is-text);
+  border: 1px solid var(--is-border);
+  box-shadow: var(--is-shadow);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  user-select: none;
+}
+
+.idea-sorter-menu-header {
+  padding: 2px 4px 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--is-border);
+  font-size: 11px;
+  color: var(--is-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.idea-sorter-menu-section-label {
+  padding: 0 4px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--is-text-muted);
+}
+
+.idea-sorter-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 2px 4px 8px;
+}
+
+.idea-sorter-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.idea-sorter-swatch:hover {
+  outline: 2px solid var(--is-text-muted);
+  outline-offset: 1px;
+}
+
+.idea-sorter-swatch[aria-checked='true'] {
+  outline: 2px solid var(--is-text);
+  outline-offset: 2px;
+}
+
+.idea-sorter-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--is-border);
+}
+
+.idea-sorter-menu-btn {
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--is-text);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.idea-sorter-menu-btn:hover:not(:disabled) {
+  background: var(--is-surface-hover);
+}
+
+.idea-sorter-menu-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.idea-sorter-color-input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--is-border);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}

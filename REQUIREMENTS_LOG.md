@@ -12,7 +12,7 @@
 | Phase | Mục tiêu chính | Trạng thái | Git Tag | Gói Firefox | Gói Chrome |
 | --- | --- | --- | --- | --- | --- |
 | **Phase 1** | Khởi tạo WXT, Khảo sát DOM thực tế (`DOM01`/`DOM02`), Scanner & Pipeline Đóng gói/GitHub | Hoàn thành | `v0.1.1-phase1` | `releases/phase-1/tool-idea-sorter-0.1.1-firefox.zip` | `releases/phase-1/tool-idea-sorter-0.1.1-chrome.zip` |
-| **Phase 2** | Gắn màu viền trái (`border-left`), Lưu trữ bền vững & Menu tương tác | Chưa bắt đầu | `v0.2.0-phase2` | — | — |
+| **Phase 2** | Gắn màu viền trái (`border-left`), Lưu trữ bền vững & Menu tương tác | Hoàn thành | `v0.2.0-phase2` | `releases/phase-2/tool-idea-sorter-0.2.0-firefox.zip` | `releases/phase-2/tool-idea-sorter-0.2.0-chrome.zip` |
 | **Phase 3** | Thư mục trực tiếp (Non-Destructive Flat-List) & Auto-Rule theo tiền tố | Chưa bắt đầu | `v0.3.0-phase3` | — | — |
 | **Phase 4** | Export/Import JSON, Kiểm thử đa trình duyệt & Hoàn thiện Production | Chưa bắt đầu | `v1.0.0` | — | — |
 
@@ -52,12 +52,12 @@
 > *Nguồn: `SPEC.md`, `IMPLEMENTATION_PLAN.md`*  
 > Đánh dấu trực quan từng cuộc trò chuyện bằng viền màu bên trái (`border-left: 3px solid <hex>`) tối giản, tương thích Dark/Light Mode của Gemini Web.
 
-- [ ] **[Phase 2]** Xây dựng `src/storage/store.ts` sử dụng `wxt/storage` (`browser.storage.local`) để lưu trữ & đọc trạng thái bền vững giữa các lần F5 / chuyển chat.
-- [ ] **[Phase 2]** Xây dựng `src/ui/styles.css` tối giản, kế thừa CSS variables Dark/Light Mode và font chữ gốc của Gemini Web, không thêm hiệu ứng thừa.
-- [ ] **[Phase 2]** Áp dụng `border-left: 3px solid <hex>` cùng `padding-left` nhẹ trực tiếp lên thẻ chat gốc để chữ không dính viền và không làm lệch layout.
-- [ ] **[Phase 2]** Xây dựng `src/ui/contextMenu.ts` cho phép mở menu chọn/xóa màu bằng **chuột phải (Context Menu)** trên thẻ chat.
-- [ ] **[Phase 2]** Thêm **nút chấm tròn siêu nhỏ hiện khi hover** lên thẻ chat để mở nhanh menu màu/folder mà **không che khuất nút 3 chấm gốc** (`.hovered-trailing-content`) của Gemini.
-- [ ] **[Phase 2]** Hỗ trợ chọn bảng màu gợi ý tối giản, chọn màu tùy chỉnh (color picker) và nút xóa màu.
+- [x] **[Phase 2]** Xây dựng `src/storage/store.ts` sử dụng `wxt/storage` (`browser.storage.local`) để lưu trữ & đọc trạng thái bền vững giữa các lần F5 / chuyển chat.
+- [x] **[Phase 2]** Xây dựng `src/ui/styles.css` tối giản, kế thừa CSS variables Dark/Light Mode và font chữ gốc của Gemini Web, không thêm hiệu ứng thừa.
+- [x] **[Phase 2]** Áp dụng `border-left: 3px solid <hex>` cùng `padding-left` nhẹ trực tiếp lên thẻ chat gốc để chữ không dính viền và không làm lệch layout.
+- [x] **[Phase 2]** Xây dựng `src/ui/contextMenu.ts` cho phép mở menu chọn/xóa màu bằng **chuột phải (Context Menu)** trên thẻ chat.
+- [x] **[Phase 2]** Thêm **nút chấm tròn siêu nhỏ hiện khi hover** lên thẻ chat để mở nhanh menu màu/folder mà **không che khuất nút 3 chấm gốc** (`.hovered-trailing-content`) của Gemini.
+- [x] **[Phase 2]** Hỗ trợ chọn bảng màu gợi ý tối giản, chọn màu tùy chỉnh (color picker) và nút xóa màu.
 
 ---
 
@@ -110,7 +110,7 @@
 - [x] **[Khởi tạo]** Lập kế hoạch triển khai chi tiết 4 Phase kèm quy trình tự động đóng gói & đẩy GitHub ở cuối mỗi Phase.
 - [x] **[Khởi tạo]** Tạo file nhật ký `REQUIREMENTS_LOG.md` liệt kê đầy đủ nhu cầu người dùng và đầu việc có checkbox theo dõi tiến độ.
 - [x] **[Phase 1]** Tạo script đóng gói tự động (`npm run package:all`) xuất gói `.zip` cho cả Firefox và Chrome vào thư mục `releases/`, sau đó cập nhật checkbox, commit, tag `v0.1.0-phase1` và push lên GitHub.
-- [ ] **[Phase 2]** Tự động build + đóng gói Firefox & Chrome, cập nhật `REQUIREMENTS_LOG.md`, commit, tag `v0.2.0-phase2` và push lên GitHub.
+- [x] **[Phase 2]** Tự động build + đóng gói Firefox & Chrome, cập nhật `REQUIREMENTS_LOG.md`, commit, tag `v0.2.0-phase2` và push lên GitHub.
 - [ ] **[Phase 3]** Tự động build + đóng gói Firefox & Chrome, cập nhật `REQUIREMENTS_LOG.md`, commit, tag `v0.3.0-phase3` và push lên GitHub.
 - [ ] **[Phase 4]** Tự động build production + đóng gói cuối cùng cho Firefox & Chrome, cập nhật hoàn tất `REQUIREMENTS_LOG.md`, commit, tag `v1.0.0` và push lên GitHub.
 
@@ -131,3 +131,8 @@
   - Bổ sung `host_permissions: ['https://gemini.google.com/*']` trong `wxt.config.ts` để Firefox MV2 (`permissions`) và Chrome MV3 (`host_permissions`) cấp quyền đọc rõ ràng trên toàn bộ `https://gemini.google.com/*` (`/app`, `/app/<ID>`, `/u/0/app/...`).
   - Sửa `content.ts`: log khởi động ngay bằng `console.log` (tránh bị ẩn bởi bộ lọc `Info` của Firefox DevTools), sửa `lastSignature` từ `''` sang `null` để không bỏ qua lần quét đầu tiên, thêm listener `wxt:locationchange` cho chuyển route SPA và gắn cờ `data-idea-sorter-active="phase-1"`.
   - Bổ sung fallback selector tìm container/item theo `a[href*="/app/"]` trong `domScanner.ts` (6/6 test pass), đóng gói lại bản `0.1.1` và đẩy lên GitHub.
+- **2026-12-17 — Hoàn tất Phase 2 (`v0.2.0-phase2`):**
+  - Xây dựng `src/storage/store.ts` bọc `wxt/storage` (`local:ideaSorterState`) với hàng đợi ghi tuần tự, chuẩn hóa dữ liệu, đồng bộ đa tab (`watch`) và `src/config/colors.ts` (10 màu preset tương thích Dark/Light Mode).
+  - Xây dựng `src/core/colorRenderer.ts` và `src/ui/styles.css` gắn viền trái `border-left: 3px solid` + `padding-left` qua thuộc tính `data-idea-sorter-color` (không động tới `class` của Angular), kèm nút chấm tròn siêu nhỏ khi hover đặt lệch trái nút 3 chấm gốc của Gemini.
+  - Xây dựng `src/ui/contextMenu.ts` kích hoạt bằng chuột phải (`Shift + Chuột phải` giữ menu gốc trình duyệt) hoặc nút chấm tròn hover, hỗ trợ chọn màu nhanh, chọn màu tùy chỉnh (`<input type="color">`) và xóa màu.
+  - Kiểm thử tự động 13/13 test Vitest pass (`store.test.ts`, `colorTagging.test.ts`, `domScanner.test.ts`), đóng gói tự động `releases/phase-2/tool-idea-sorter-0.2.0-firefox.zip` & `releases/phase-2/tool-idea-sorter-0.2.0-chrome.zip`, đẩy mã nguồn + tag `v0.2.0-phase2` lên GitHub.
