@@ -24,12 +24,30 @@ export interface FlatListLayoutOptions {
   folderCallbacks: FolderHeaderCallbacks;
 }
 
+export interface FlatListLayoutSummary {
+  collapsedChatCount: number;
+  uncategorizedCount: number;
+}
+
 function getSortedFolders(folders: readonly Folder[]): Folder[] {
   return [...folders].sort((a, b) => {
     const orderDiff = a.order - b.order;
     if (orderDiff !== 0) return orderDiff;
     return a.createdAt - b.createdAt;
   });
+}
+
+function insertHeaderAtStart(
+  container: HTMLElement,
+  headerEl: HTMLElement,
+): void {
+  // Insert extension-owned sibling headers at the beginning so Gemini's own
+  // trailing <gem-nav-list-item> and Angular anchors remain untouched at the tail.
+  if (container.firstChild) {
+    container.insertBefore(headerEl, container.firstChild);
+  } else {
+    container.appendChild(headerEl);
+  }
 }
 
 /**
@@ -46,14 +64,16 @@ export function applyFlatListLayout({
   chats,
   state,
   folderCallbacks,
-}: FlatListLayoutOptions): void {
-  if (!container || !container.isConnected) return;
+}: FlatListLayoutOptions): FlatListLayoutSummary {
+  if (!container || !container.isConnected) {
+    return { collapsedChatCount: 0, uncategorizedCount: 0 };
+  }
 
   const sortedFolders = getSortedFolders(state.folders);
 
   if (sortedFolders.length === 0) {
     cleanupFlatListLayout(container, chats);
-    return;
+    return { collapsedChatCount: 0, uncategorizedCount: chats.length };
   }
 
   if (container.getAttribute(LAYOUT_ATTR) !== 'flat-list') {
@@ -70,6 +90,8 @@ export function applyFlatListLayout({
 
   // Compute CSS order & visibility for each native chat item without re-parenting
   let uncategorizedCount = 0;
+  let collapsedChatCount = 0;
+  const collapsedElements = new Set<HTMLElement>();
   const uncategorizedBaseOrder = (sortedFolders.length + 1) * ORDER_STRIDE;
 
   for (const chat of chats) {
@@ -90,6 +112,8 @@ export function applyFlatListLayout({
       }
 
       if (folder.collapsed) {
+        collapsedChatCount += 1;
+        collapsedElements.add(chat.element);
         if (chat.element.getAttribute(COLLAPSED_ATTR) !== 'true') {
           chat.element.setAttribute(COLLAPSED_ATTR, 'true');
         }
@@ -108,6 +132,16 @@ export function applyFlatListLayout({
       if (chat.element.hasAttribute(COLLAPSED_ATTR)) {
         chat.element.removeAttribute(COLLAPSED_ATTR);
       }
+    }
+  }
+
+  // Sweep any recycled/stale element in container that still carries COLLAPSED_ATTR
+  // so no uncategorized or reassigned conversation can ever remain hidden.
+  for (const child of Array.from(container.children)) {
+    if (!(child instanceof HTMLElement)) continue;
+    if (child.getAttribute(EXTENSION_ATTRS.ownedNode) === 'true') continue;
+    if (child.hasAttribute(COLLAPSED_ATTR) && !collapsedElements.has(child)) {
+      child.removeAttribute(COLLAPSED_ATTR);
     }
   }
 
@@ -147,7 +181,7 @@ export function applyFlatListLayout({
     }
 
     if (!existing) {
-      container.appendChild(headerEl);
+      insertHeaderAtStart(container, headerEl);
     }
   });
 
@@ -169,10 +203,111 @@ export function applyFlatListLayout({
       uncatEl.style.order = dividerOrder;
     }
     if (!existingUncategorized) {
-      container.appendChild(uncatEl);
+      insertHeaderAtStart(container, uncatEl);
     }
   } else if (existingUncategorized) {
     existingUncategorized.remove();
+  }
+
+  return { collapsedChatCount, uncategorizedCount };
+}
+
+/**
+ * Finds the scrollable sidebar ancestor that drives Gemini's infinite-scroll pagination.
+ */
+export function findScrollableSidebarAncestor(
+  container: HTMLElement | null,
+): HTMLElement | null {
+  let cur = container?.parentElement ?? null;
+  while (cur && cur !== document.body && cur !== document.documentElement) {
+    const tag = cur.tagName.toLowerCase();
+    const overflowY = window.getComputedStyle(cur).overflowY;
+    if (
+      tag === 'infinite-scroller' ||
+      overflowY === 'auto' ||
+      overflowY === 'scroll' ||
+      overflowY === 'overlay'
+    ) {
+      return cur;
+    }
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+/**
+ * Prevents infinite-scroll starvation when collapsed folders shrink the sidebar
+ * below viewport height (leaving no scrollbar for the user to trigger page 2+).
+ * Rate-limited and stops automatically once history stops growing or overflow resumes.
+ */
+export class SidebarPaginationGuard {
+  private readonly cooldownMs: number;
+  private readonly maxStallPulses: number;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private lastChatCount = -1;
+  private stallCount = 0;
+
+  constructor(options?: { cooldownMs?: number; maxStallPulses?: number }) {
+    this.cooldownMs = options?.cooldownMs ?? 450;
+    this.maxStallPulses = options?.maxStallPulses ?? 2;
+  }
+
+  public reset(): void {
+    this.clearTimer();
+    this.lastChatCount = -1;
+    this.stallCount = 0;
+  }
+
+  public stop(): void {
+    this.clearTimer();
+  }
+
+  public check(
+    container: HTMLElement | null,
+    collapsedChatCount: number,
+    totalChatCount: number,
+  ): void {
+    if (!container || !container.isConnected || collapsedChatCount === 0) {
+      this.clearTimer();
+      return;
+    }
+
+    if (totalChatCount > this.lastChatCount) {
+      this.lastChatCount = totalChatCount;
+      this.stallCount = 0;
+    } else if (this.stallCount >= this.maxStallPulses) {
+      return;
+    }
+
+    if (this.timer !== null) return;
+
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      if (!container.isConnected) return;
+
+      const scroller = findScrollableSidebarAncestor(container);
+      if (!scroller || scroller.clientHeight <= 0) return;
+
+      // When collapsed folders leave the sidebar shorter than (or barely at) viewport height,
+      // nudge Gemini's native scroll pagination listener so older uncategorized chats still load.
+      const nearBottomOrNoScrollbar =
+        scroller.scrollHeight <= scroller.clientHeight + 120;
+      if (!nearBottomOrNoScrollbar) {
+        this.stallCount = 0;
+        return;
+      }
+
+      this.stallCount += 1;
+      scroller.dispatchEvent(new Event('scroll', { bubbles: false }));
+      window.dispatchEvent(new Event('resize'));
+    }, this.cooldownMs);
+  }
+
+  private clearTimer(): void {
+    if (this.timer !== null) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
   }
 }
 

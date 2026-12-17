@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-17T08:05:08.936Z",
+  "source": "gemini-idea-sorter",
+  "state": {
+    "schemaVersion": 1,
+    "folders": [
+      {
+        "id": "fld_bd9c36de-61a",
+        "name": "pkm",
+        "color": "#4285f4",
+        "collapsed": true,
+        "order": 0,
+        "createdAt": 1797490008946,
+        "updatedAt": 1797494684427
+      },
+      {
+        "id": "fld_f2ec38f7-be4",
+        "name": "tool",
+        "color": "#00acc1",
+        "collapsed": true,
+        "order": 1,
+        "createdAt": 1797490033087,
+        "updatedAt": 1797494684838
+      },
+      {
+        "id": "fld_1c4750de-4e0",
+        "name": "animation",
+        "color": "#34a853",
+        "collapsed": true,
+        "order": 2,
+        "createdAt": 1797490299401,
+        "updatedAt": 1797494685327
+      },
+      {
+        "id": "fld_d834dce9-53c",
+        "name": "debian",
+        "color": "#fbbc04",
+        "collapsed": false,
+        "order": 3,
+        "createdAt": 1797494690261,
+        "updatedAt": 1797494690261
+      }
+    ],
+    "chats": {
+      "427b0a44bd812088": {
+        "chatId": "427b0a44bd812088",
+        "folderId": "fld_f2ec38f7-be4",
+        "manualOverride": true,
+        "updatedAt": 1797490040525
+      },
+      "b7ddd99571c6d1d6": {
+        "chatId": "b7ddd99571c6d1d6",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797490264973
+      },
+      "4949fdcf963de489": {
+        "chatId": "4949fdcf963de489",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797490264973
+      },
+      "fd3205aeb5436f97": {
+        "chatId": "fd3205aeb5436f97",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797490264973
+      },
+      "05461b8db1d74391": {
+        "chatId": "05461b8db1d74391",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797490264973
+      },
+      "d0a04ecc60d8afe3": {
+        "chatId": "d0a04ecc60d8afe3",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797490264973
+      },
+      "74dbd09185c25685": {
+        "chatId": "74dbd09185c25685",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797490264973
+      },
+      "955e49694c9a7325": {
+        "chatId": "955e49694c9a7325",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797490264973
+      },
+      "3b4290998364277f": {
+        "chatId": "3b4290998364277f",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "7256a77e1b0e5c7b": {
+        "chatId": "7256a77e1b0e5c7b",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "5750fa166e162b17": {
+        "chatId": "5750fa166e162b17",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "7d18f98d07588af2": {
+        "chatId": "7d18f98d07588af2",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "8444be6774ab1b54": {
+        "chatId": "8444be6774ab1b54",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "c5bfc1913a475bc6": {
+        "chatId": "c5bfc1913a475bc6",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "84df46506cf50bce": {
+        "chatId": "84df46506cf50bce",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "8e85aae59a5f4cf7": {
+        "chatId": "8e85aae59a5f4cf7",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "c79ba00bb3d19993": {
+        "chatId": "c79ba00bb3d19993",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "ec5ccd108e35e68e": {
+        "chatId": "ec5ccd108e35e68e",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "41072a55ad3f2539": {
+        "chatId": "41072a55ad3f2539",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797490337275
+      },
+      "d8668ad13e857c88": {
+        "chatId": "d8668ad13e857c88",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491289183
+      },
+      "3c0a7ef3c49df966": {
+        "chatId": "3c0a7ef3c49df966",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491289183
+      },
+      "a106f64c47392ebb": {
+        "chatId": "a106f64c47392ebb",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491289183
+      },
+      "32bae578b56cc180": {
+        "chatId": "32bae578b56cc180",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491289183
+      },
+      "2176d326d51cc707": {
+        "chatId": "2176d326d51cc707",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491289183
+      },
+      "9a399a6fabe8c168": {
+        "chatId": "9a399a6fabe8c168",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797491289183
+      },
+      "feef538574be96e7": {
+        "chatId": "feef538574be96e7",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491289183
+      },
+      "0b5fda89d038134b": {
+        "chatId": "0b5fda89d038134b",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491289183
+      },
+      "e1a67263088046ee": {
+        "chatId": "e1a67263088046ee",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491289183
+      },
+      "69eb095033e71afb": {
+        "chatId": "69eb095033e71afb",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797491289183
+      },
+      "1ca0b509234131d2": {
+        "chatId": "1ca0b509234131d2",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797491289183
+      },
+      "713c13a82cd96262": {
+        "chatId": "713c13a82cd96262",
+        "folderId": "fld_1c4750de-4e0",
+        "updatedAt": 1797491720437
+      },
+      "2fd36a8fb5a63b0d": {
+        "chatId": "2fd36a8fb5a63b0d",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797491744855
+      },
+      "ab0e5dd50529e72a": {
+        "chatId": "ab0e5dd50529e72a",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797493690686
+      },
+      "90ffdd231826c9a3": {
+        "chatId": "90ffdd231826c9a3",
+        "folderId": "fld_bd9c36de-61a",
+        "updatedAt": 1797493700409
+      }
+    },
+    "autoRules": [
+      {
+        "id": "rule_b24b273c-4db",
+        "prefix": "pkm",
+        "folderId": "fld_bd9c36de-61a",
+        "caseSensitive": false,
+        "enabled": true,
+        "createdAt": 1797490264963
+      },
+      {
+        "id": "rule_e0c6ee05-557",
+        "prefix": "animation",
+        "folderId": "fld_1c4750de-4e0",
+        "caseSensitive": false,
+        "enabled": true,
+        "createdAt": 1797490337265
+      }
+    ],
+    "updatedAt": 1797494690261
+  }
+}

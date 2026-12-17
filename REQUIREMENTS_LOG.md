@@ -15,6 +15,7 @@
 | **Phase 2** | Gắn màu viền trái (`border-left`), Lưu trữ bền vững & Menu tương tác | Hoàn thành | `v0.2.0-phase2` | `releases/phase-2/tool-idea-sorter-0.2.0-firefox.zip` | `releases/phase-2/tool-idea-sorter-0.2.0-chrome.zip` |
 | **Phase 3** | Thư mục trực tiếp (Non-Destructive Flat-List) & Auto-Rule theo tiền tố | Hoàn thành | `v0.3.0-phase3` | `releases/phase-3/tool-idea-sorter-0.3.0-firefox.zip` | `releases/phase-3/tool-idea-sorter-0.3.0-chrome.zip` |
 | **Phase 4** | Export/Import JSON, Kiểm thử đa trình duyệt & Hoàn thiện Production | Hoàn thành | `v1.0.0` | `releases/phase-4/tool-idea-sorter-1.0.0-firefox.zip` | `releases/phase-4/tool-idea-sorter-1.0.0-chrome.zip` |
+| **v1.0.1** | Fix mất hội thoại ở Chưa phân loại (infinite scroll/Gem/tail) & nền chuyển sắc dịu mắt cho Folder | Hoàn thành | `v1.0.1` | `releases/v1.0.1/tool-idea-sorter-1.0.1-firefox.zip` | `releases/v1.0.1/tool-idea-sorter-1.0.1-chrome.zip` |
 
 ---
 
@@ -116,6 +117,17 @@
 
 ---
 
+### Nhu cầu 8: Khắc phục mất hội thoại ở "Chưa phân loại" & Nâng cấp nền chuyển sắc dịu mắt cho Folder (`v1.0.1`)
+> *Nguồn: Phản hồi thực tế của người dùng sau nghiệm thu Phase 4*  
+> Đảm bảo không bị ẩn/mất các cuộc trò chuyện cũ ở khu vực Chưa phân loại khi thu gọn thư mục hoặc reload trang, đồng thời tô nền tổng quan tối hơn chuyển sắc sang sáng nhẹ cho Folder để dễ nhìn và dịu mắt.
+
+- [x] **[v1.0.1]** Thêm `SidebarPaginationGuard` tự động kích hoạt cơ chế infinite-scroll gốc của Gemini khi các thư mục đang đóng làm thu ngắn chiều cao sidebar (tránh mất thanh cuộn khiến trang lịch sử tiếp theo không được tải).
+- [x] **[v1.0.1]** Chèn các thẻ Folder Header vào đầu `mat-nav-list` (giữ nguyên phần tử cuối gốc của Angular ở cuối danh sách), thêm `flex-shrink: 0` chống co ép item, quét dọn thuộc tính `data-idea-sorter-collapsed` tồn dư nếu Angular tái sử dụng node, và mở rộng hỗ trợ URL hội thoại Gem (`/gem/<gemId>/<chatId>`).
+- [x] **[v1.0.1]** Tô màu nền tổng quan chuyển sắc từ tối hơn sang sáng hơn nhẹ nhàng (`linear-gradient` dùng `color-mix()`) cho Folder Header và lớp nền phủ cực nhẹ cho các chat bên trong thư mục, tự thích ứng Dark Mode & Light Mode dịu mắt.
+- [x] **[v1.0.1]** Bổ sung unit test hồi quy (`25/25` test pass), đóng gói `releases/v1.0.1/` cho Firefox & Chrome MV3 và đẩy lên GitHub tag `v1.0.1`.
+
+---
+
 ## Nhật Ký Thay Đổi & Phát Hành (Release & Activity Log)
 
 - **2026-12-17 — Chuẩn bị & Lập kế hoạch:**
@@ -147,3 +159,7 @@
   - Nâng cấp hộp thoại trong `src/ui/toolbarActions.ts` thành 2 tab gọn nhẹ (**Quy tắc tự động** & **Sao lưu (JSON)**) ngay tại nút toolbar bên cạnh icon phễu lọc `filter_alt`.
   - Kiểm định manifest đầu ra của cả Firefox (`manifest_version: 2` + `browser_specific_settings.gecko`) và Chrome (`manifest_version: 3` + `host_permissions`), cập nhật tài liệu hướng dẫn đầy đủ trong `README.md`.
   - Kiểm thử tự động 23/23 test Vitest pass (`backup.test.ts`, `autoRuleEngine.test.ts`, `layoutEngine.test.ts`, `store.test.ts`, `colorTagging.test.ts`, `domScanner.test.ts`), đóng gói production `releases/phase-4/tool-idea-sorter-1.0.0-firefox.zip` & `releases/phase-4/tool-idea-sorter-1.0.0-chrome.zip`, đẩy mã nguồn + tag `v1.0.0` lên GitHub.
+- **2026-12-17 — Bản vá & Nâng cấp giao diện (`v1.0.1`):**
+  - Khắc phục tình trạng mất một số hội thoại cũ ở "Chưa phân loại" khi thu gọn thư mục: thêm `SidebarPaginationGuard` (tự kích hoạt scroll pagination gốc khi sidebar không còn thanh cuộn, có giới hạn chống lặp), giữ nguyên phần tử cuối của Angular trong `mat-nav-list`, quét dọn thuộc tính `collapsed` tồn dư, thêm `flex-shrink: 0` và hỗ trợ URL Gem (`/gem/<gemId>/<id>`).
+  - Thiết kế lại màu nền Folder Header theo dạng chuyển sắc tối → sáng nhẹ dịu mắt (`color-mix` + `linear-gradient` 90deg) kèm lớp nền phủ nhẹ cho các chat trong thư mục, tự thích ứng Dark Mode & Light Mode.
+  - 25/25 test Vitest pass, đóng gói `releases/v1.0.1/tool-idea-sorter-1.0.1-firefox.zip` & `releases/v1.0.1/tool-idea-sorter-1.0.1-chrome.zip`, đẩy tag `v1.0.1` lên GitHub.

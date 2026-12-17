@@ -41,8 +41,9 @@ export const GEMINI_SELECTORS = {
   /** Individual conversation item (direct child of chatListContainer) */
   chatItem: 'gem-nav-list-item[data-test-id="conversation"]',
 
-  /** Anchor tag inside a conversation item holding href="/app/<id>" or "/u/<n>/app/<id>" */
-  chatLink: 'a.gem-nav-list-item[href*="/app/"], a[href*="/app/"]',
+  /** Anchor tag inside a conversation item holding /app/<id> or /gem/<gemId>/<id> */
+  chatLink:
+    'a.gem-nav-list-item[href*="/app/"], a.gem-nav-list-item[href*="/gem/"], a[href*="/app/"], a[href*="/gem/"]',
 
   /** Visible title element inside a conversation item */
   chatTitle: '.title-text',
@@ -56,10 +57,10 @@ export const GEMINI_SELECTORS = {
 
 export const GEMINI_PATTERNS = {
   /**
-   * Matches stable chat IDs from both default (/app/<id>)
-   * and multi-account (/u/0/app/<id>, /u/1/app/<id>) URLs.
+   * Matches stable chat IDs from default (/app/<id>), multi-account (/u/0/app/<id>),
+   * and Gem conversation (/gem/<gemId>/<id>, /u/0/gem/<gemId>/<id>) URLs.
    */
-  chatHrefRegex: /\/app\/([a-zA-Z0-9_-]+)/,
+  chatHrefRegex: /\/(?:app|gem\/[a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+)/,
 
   /**
    * Fallback parser for Gemini's data-conversation-id attribute (e.g. "c_427b0a44bd812088").

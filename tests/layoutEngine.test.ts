@@ -12,6 +12,7 @@ import {
   IN_FOLDER_ATTR,
   LAYOUT_ATTR,
   ORDER_STRIDE,
+  SidebarPaginationGuard,
   applyFlatListLayout,
   cleanupFlatListLayout,
 } from '../src/core/layoutEngine';
@@ -211,5 +212,75 @@ describe('Non-Destructive Flat-List Layout Engine & Toolbar on real DOM02.html',
 
     toolbar.cleanup(document);
     expect(actionsHost.querySelector(`.${TOOLBAR_CLASS}`)).toBeNull();
+  });
+
+  it('sweeps stale collapsed attributes and keeps Gemini trailing DOM tail intact', async () => {
+    const store = createStore(createMemoryStorageAdapter());
+    const { folder } = await store.createFolder('PKM', '#4285f4');
+    await store.toggleFolderCollapsed(folder.id);
+
+    const container = findChatListContainer(document)!;
+    const chats = scanChatsInContainer(container);
+    const uncatChat = chats[0];
+    // Simulate a recycled Angular node carrying stale collapsed flag
+    uncatChat.element.setAttribute(COLLAPSED_ATTR, 'true');
+
+    const lastNativeChildBefore = container.lastElementChild;
+    const state = await store.getState();
+
+    applyFlatListLayout({
+      container,
+      chats,
+      state,
+      folderCallbacks: {
+        onToggleCollapse: () => {},
+        onEditFolder: () => {},
+        onDeleteFolder: () => {},
+      },
+    });
+
+    // Stale collapsed flag is unconditionally stripped from uncategorized chat
+    expect(uncatChat.element.hasAttribute(COLLAPSED_ATTR)).toBe(false);
+    // Gemini's own tail node stays at the end (headers are prepended, not appended)
+    expect(container.lastElementChild).toBe(lastNativeChildBefore);
+  });
+
+  it('nudges native scroll pagination when collapsed folders shrink sidebar below viewport height and stops after stall cap', async () => {
+    const scroller = document.createElement('div');
+    scroller.style.overflowY = 'auto';
+    Object.defineProperty(scroller, 'clientHeight', { value: 800 });
+    Object.defineProperty(scroller, 'scrollHeight', { value: 420 });
+
+    const list = document.createElement('mat-nav-list');
+    scroller.appendChild(list);
+    document.body.appendChild(scroller);
+
+    const onScroll = vi.fn();
+    scroller.addEventListener('scroll', onScroll);
+
+    const guard = new SidebarPaginationGuard({
+      cooldownMs: 20,
+      maxStallPulses: 2,
+    });
+
+    guard.check(list, 15, 33);
+    await new Promise((r) => setTimeout(r, 35));
+    expect(onScroll).toHaveBeenCalledTimes(1);
+
+    // Second check with same chat count fires once more, then hits stall cap
+    guard.check(list, 15, 33);
+    await new Promise((r) => setTimeout(r, 35));
+    expect(onScroll).toHaveBeenCalledTimes(2);
+
+    guard.check(list, 15, 33);
+    await new Promise((r) => setTimeout(r, 35));
+    expect(onScroll).toHaveBeenCalledTimes(2);
+
+    // When new chats arrive, stall counter resets
+    guard.check(list, 15, 50);
+    await new Promise((r) => setTimeout(r, 35));
+    expect(onScroll).toHaveBeenCalledTimes(3);
+
+    guard.stop();
   });
 });

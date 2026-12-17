@@ -30,6 +30,12 @@ describe('ID extraction', () => {
     expect(
       extractChatIdFromHref('https://gemini.google.com/u/1/app/deadbeef01'),
     ).toBe('deadbeef01');
+    expect(extractChatIdFromHref('/gem/gem_abc123/chat_998877')).toBe(
+      'chat_998877',
+    );
+    expect(extractChatIdFromHref('/u/0/gem/gem_abc123/chat_445566')).toBe(
+      'chat_445566',
+    );
     expect(extractChatIdFromHref('/scheduled')).toBeNull();
     expect(extractChatIdFromHref(null)).toBeNull();
   });

@@ -14,7 +14,7 @@ export default defineConfig({
           browser_specific_settings: {
             gecko: {
               id: 'gemini-idea-sorter@mjjyv.github.io',
-              strict_min_version: '109.0',
+              strict_min_version: '113.0',
             },
           },
         }

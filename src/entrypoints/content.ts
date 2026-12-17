@@ -6,6 +6,7 @@ import { DomScanner, type ScanResult } from '../core/domScanner';
 import {
   applyFlatListLayout,
   cleanupFlatListLayout,
+  SidebarPaginationGuard,
 } from '../core/layoutEngine';
 import { createStore, resolveChatColor } from '../storage/store';
 import {
@@ -38,13 +39,15 @@ export default defineContentScript({
     let currentState: StorageState = createDefaultStorageState();
 
     const store = createStore();
+    const paginationGuard = new SidebarPaginationGuard();
 
-    document.documentElement.setAttribute('data-idea-sorter-active', '1.0.0');
+    document.documentElement.setAttribute('data-idea-sorter-active', '1.0.1');
     console.log(`${LOG_PREFIX} Loaded on ${window.location.href}`);
 
     const folderCallbacks = {
       onToggleCollapse: async (folderId: string) => {
         currentState = await store.toggleFolderCollapsed(folderId);
+        paginationGuard.reset();
         applyRender();
       },
       onEditFolder: (folder: Folder) => {
@@ -135,12 +138,18 @@ export default defineContentScript({
     const applyRender = () => {
       toolbar.ensureMounted(document);
 
-      applyFlatListLayout({
+      const layoutSummary = applyFlatListLayout({
         container: latestContainer,
         chats: latestChats,
         state: currentState,
         folderCallbacks,
       });
+
+      paginationGuard.check(
+        latestContainer,
+        layoutSummary.collapsedChatCount,
+        latestChats.length,
+      );
 
       if (latestChats.length > 0) {
         renderChatColors({
@@ -241,11 +250,13 @@ export default defineContentScript({
 
     ctx.addEventListener(window, 'wxt:locationchange', () => {
       contextMenu.close();
+      paginationGuard.reset();
       scanner.rescan();
     });
 
     ctx.onInvalidated(() => {
       scanner.stop();
+      paginationGuard.stop();
       unwatch();
       contextMenu.close();
       toolbar.cleanup(document);
