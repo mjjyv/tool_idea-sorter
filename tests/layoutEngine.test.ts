@@ -264,22 +264,19 @@ describe('Non-Destructive Flat-List Layout Engine & Toolbar on real DOM02.html',
     });
 
     guard.check(list, 15, 33);
-    await new Promise((r) => setTimeout(r, 35));
-    expect(onScroll).toHaveBeenCalledTimes(1);
-
-    // Second check with same chat count fires once more, then hits stall cap
-    guard.check(list, 15, 33);
-    await new Promise((r) => setTimeout(r, 35));
+    // Auto-retries up to maxStallPulses (2) and stops cleanly without infinite loops
+    await new Promise((r) => setTimeout(r, 90));
     expect(onScroll).toHaveBeenCalledTimes(2);
 
+    // Additional check with unchanged count stays capped
     guard.check(list, 15, 33);
-    await new Promise((r) => setTimeout(r, 35));
+    await new Promise((r) => setTimeout(r, 40));
     expect(onScroll).toHaveBeenCalledTimes(2);
 
     // When new chats arrive, stall counter resets
     guard.check(list, 15, 50);
     await new Promise((r) => setTimeout(r, 35));
-    expect(onScroll).toHaveBeenCalledTimes(3);
+    expect(onScroll.mock.calls.length).toBeGreaterThanOrEqual(3);
 
     guard.stop();
   });

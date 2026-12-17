@@ -15,7 +15,7 @@
 | **Phase 2** | Gắn màu viền trái (`border-left`), Lưu trữ bền vững & Menu tương tác | Hoàn thành | `v0.2.0-phase2` | `releases/phase-2/tool-idea-sorter-0.2.0-firefox.zip` | `releases/phase-2/tool-idea-sorter-0.2.0-chrome.zip` |
 | **Phase 3** | Thư mục trực tiếp (Non-Destructive Flat-List) & Auto-Rule theo tiền tố | Hoàn thành | `v0.3.0-phase3` | `releases/phase-3/tool-idea-sorter-0.3.0-firefox.zip` | `releases/phase-3/tool-idea-sorter-0.3.0-chrome.zip` |
 | **Phase 4** | Export/Import JSON, Kiểm thử đa trình duyệt & Hoàn thiện Production | Hoàn thành | `v1.0.0` | `releases/phase-4/tool-idea-sorter-1.0.0-firefox.zip` | `releases/phase-4/tool-idea-sorter-1.0.0-chrome.zip` |
-| **v1.0.1** | Fix mất hội thoại ở Chưa phân loại (infinite scroll/Gem/tail) & nền chuyển sắc dịu mắt cho Folder | Hoàn thành | `v1.0.1` | `releases/v1.0.1/tool-idea-sorter-1.0.1-firefox.zip` | `releases/v1.0.1/tool-idea-sorter-1.0.1-chrome.zip` |
+| **v1.0.2** | Fix mất hội thoại ở Chưa phân loại (infinite scroll/nested scrollers/Gem/tail) & nền chuyển sắc dịu mắt cho Folder | Hoàn thành | `v1.0.2` | `releases/v1.0.2/tool-idea-sorter-1.0.2-firefox.zip` | `releases/v1.0.2/tool-idea-sorter-1.0.2-chrome.zip` |
 
 ---
 
@@ -163,3 +163,5 @@
   - Khắc phục tình trạng mất một số hội thoại cũ ở "Chưa phân loại" khi thu gọn thư mục: thêm `SidebarPaginationGuard` (tự kích hoạt scroll pagination gốc khi sidebar không còn thanh cuộn, có giới hạn chống lặp), giữ nguyên phần tử cuối của Angular trong `mat-nav-list`, quét dọn thuộc tính `collapsed` tồn dư, thêm `flex-shrink: 0` và hỗ trợ URL Gem (`/gem/<gemId>/<id>`).
   - Thiết kế lại màu nền Folder Header theo dạng chuyển sắc tối → sáng nhẹ dịu mắt (`color-mix` + `linear-gradient` 90deg) kèm lớp nền phủ nhẹ cho các chat trong thư mục, tự thích ứng Dark Mode & Light Mode.
   - 25/25 test Vitest pass, đóng gói `releases/v1.0.1/tool-idea-sorter-1.0.1-firefox.zip` & `releases/v1.0.1/tool-idea-sorter-1.0.1-chrome.zip`, đẩy tag `v1.0.1` lên GitHub.
+- **2026-12-17 — Củng cố Pagination cho nested scrollers (`v1.0.2`):**
+  - Nâng cấp `SidebarPaginationGuard` quét và kích hoạt `scroll` trên toàn bộ tổ tiên có thể cuộn (bao gồm `<infinite-scroller>` lồng ngoài) kèm cơ chế tự thử lại giới hạn khi SPA tải chậm; đóng gói `releases/v1.0.2/` và đẩy tag `v1.0.2` lên GitHub.

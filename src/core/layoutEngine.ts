@@ -213,11 +213,12 @@ export function applyFlatListLayout({
 }
 
 /**
- * Finds the scrollable sidebar ancestor that drives Gemini's infinite-scroll pagination.
+ * Finds all scrollable sidebar ancestors that may drive Gemini's infinite-scroll pagination.
  */
-export function findScrollableSidebarAncestor(
+export function findScrollableSidebarAncestors(
   container: HTMLElement | null,
-): HTMLElement | null {
+): HTMLElement[] {
+  const result: HTMLElement[] = [];
   let cur = container?.parentElement ?? null;
   while (cur && cur !== document.body && cur !== document.documentElement) {
     const tag = cur.tagName.toLowerCase();
@@ -228,11 +229,11 @@ export function findScrollableSidebarAncestor(
       overflowY === 'scroll' ||
       overflowY === 'overlay'
     ) {
-      return cur;
+      result.push(cur);
     }
     cur = cur.parentElement;
   }
-  return null;
+  return result;
 }
 
 /**
@@ -248,8 +249,8 @@ export class SidebarPaginationGuard {
   private stallCount = 0;
 
   constructor(options?: { cooldownMs?: number; maxStallPulses?: number }) {
-    this.cooldownMs = options?.cooldownMs ?? 450;
-    this.maxStallPulses = options?.maxStallPulses ?? 2;
+    this.cooldownMs = options?.cooldownMs ?? 500;
+    this.maxStallPulses = options?.maxStallPulses ?? 3;
   }
 
   public reset(): void {
@@ -285,21 +286,30 @@ export class SidebarPaginationGuard {
       this.timer = null;
       if (!container.isConnected) return;
 
-      const scroller = findScrollableSidebarAncestor(container);
-      if (!scroller || scroller.clientHeight <= 0) return;
+      const scrollers = findScrollableSidebarAncestors(container);
+      const activeScrollers = scrollers.filter((el) => el.clientHeight > 0);
+      if (activeScrollers.length === 0) return;
 
       // When collapsed folders leave the sidebar shorter than (or barely at) viewport height,
-      // nudge Gemini's native scroll pagination listener so older uncategorized chats still load.
-      const nearBottomOrNoScrollbar =
-        scroller.scrollHeight <= scroller.clientHeight + 120;
-      if (!nearBottomOrNoScrollbar) {
+      // nudge Gemini's native scroll pagination listeners so older uncategorized chats still load.
+      const starvedScrollers = activeScrollers.filter(
+        (el) => el.scrollHeight <= el.clientHeight + 120,
+      );
+      if (starvedScrollers.length === 0) {
         this.stallCount = 0;
         return;
       }
 
       this.stallCount += 1;
-      scroller.dispatchEvent(new Event('scroll', { bubbles: false }));
+      for (const scroller of starvedScrollers) {
+        scroller.dispatchEvent(new Event('scroll', { bubbles: false }));
+      }
       window.dispatchEvent(new Event('resize'));
+
+      // Schedule a follow-up check in case Gemini's scroller finishes hydrating slightly later
+      if (this.stallCount < this.maxStallPulses) {
+        this.check(container, collapsedChatCount, this.lastChatCount);
+      }
     }, this.cooldownMs);
   }
 
