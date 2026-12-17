@@ -85,18 +85,44 @@ export function extractChatTitle(
 
 /**
  * Locates Gemini's native conversation list container (<mat-nav-list>).
+ * Uses primary selectors first, with a resilient fallback walking up from any chat link.
  */
 export function findChatListContainer(
   root: ParentNode = document,
 ): HTMLElement | null {
-  return root.querySelector(GEMINI_SELECTORS.chatListContainer) as HTMLElement | null;
+  const direct = root.querySelector(GEMINI_SELECTORS.chatListContainer);
+  if (direct instanceof HTMLElement) return direct;
+
+  const firstLink = root.querySelector(GEMINI_SELECTORS.chatLink);
+  if (firstLink) {
+    const fallbackContainer = firstLink.closest(
+      'mat-nav-list, [role="navigation"]',
+    );
+    if (fallbackContainer instanceof HTMLElement) return fallbackContainer;
+  }
+
+  return null;
 }
 
 /**
  * Non-destructively scans all currently rendered conversation items inside a container.
  */
 export function scanChatsInContainer(container: ParentNode): ScannedChat[] {
-  const nodes = container.querySelectorAll(GEMINI_SELECTORS.chatItem);
+  let nodes: Element[] = Array.from(
+    container.querySelectorAll(GEMINI_SELECTORS.chatItem),
+  );
+
+  // Fallback if Gemini changes data-test-id="conversation"
+  if (nodes.length === 0) {
+    const links = container.querySelectorAll(GEMINI_SELECTORS.chatLink);
+    const resolved = new Set<Element>();
+    for (const link of links) {
+      const host = link.closest('gem-nav-list-item') ?? link;
+      resolved.add(host);
+    }
+    nodes = Array.from(resolved);
+  }
+
   const seen = new Set<string>();
   const chats: ScannedChat[] = [];
 
@@ -104,8 +130,10 @@ export function scanChatsInContainer(container: ParentNode): ScannedChat[] {
   for (const node of nodes) {
     if (!(node instanceof HTMLElement)) continue;
 
-    const linkElement = node.querySelector(
-      GEMINI_SELECTORS.chatLink,
+    const linkElement = (
+      node.matches(GEMINI_SELECTORS.chatLink)
+        ? node
+        : node.querySelector(GEMINI_SELECTORS.chatLink)
     ) as HTMLAnchorElement | null;
     const chatId = extractChatId(node, linkElement);
     if (!chatId || seen.has(chatId)) continue;

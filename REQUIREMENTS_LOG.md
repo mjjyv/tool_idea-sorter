@@ -11,7 +11,7 @@
 
 | Phase | Mục tiêu chính | Trạng thái | Git Tag | Gói Firefox | Gói Chrome |
 | --- | --- | --- | --- | --- | --- |
-| **Phase 1** | Khởi tạo WXT, Khảo sát DOM thực tế (`DOM01`/`DOM02`), Scanner & Pipeline Đóng gói/GitHub | Hoàn thành | `v0.1.0-phase1` | `releases/phase-1/tool-idea-sorter-0.1.0-firefox.zip` | `releases/phase-1/tool-idea-sorter-0.1.0-chrome.zip` |
+| **Phase 1** | Khởi tạo WXT, Khảo sát DOM thực tế (`DOM01`/`DOM02`), Scanner & Pipeline Đóng gói/GitHub | Hoàn thành | `v0.1.1-phase1` | `releases/phase-1/tool-idea-sorter-0.1.1-firefox.zip` | `releases/phase-1/tool-idea-sorter-0.1.1-chrome.zip` |
 | **Phase 2** | Gắn màu viền trái (`border-left`), Lưu trữ bền vững & Menu tương tác | Chưa bắt đầu | `v0.2.0-phase2` | — | — |
 | **Phase 3** | Thư mục trực tiếp (Non-Destructive Flat-List) & Auto-Rule theo tiền tố | Chưa bắt đầu | `v0.3.0-phase3` | — | — |
 | **Phase 4** | Export/Import JSON, Kiểm thử đa trình duyệt & Hoàn thiện Production | Chưa bắt đầu | `v1.0.0` | — | — |
@@ -127,3 +127,7 @@
   - Xây dựng `src/config/selectors.ts`, `src/types/schema.ts`, `src/core/domScanner.ts` (trích `chatId` từ `href` + fallback `data-conversation-id`, `MutationObserver` debounce 150ms, tự re-attach trên SPA) và `src/entrypoints/content.ts`.
   - Kiểm thử tự động bằng Vitest + `happy-dom` trên chính `references/DOM02.html` (5/5 test pass, đọc đủ 33 cuộc trò chuyện thực tế không làm thay đổi 66 node gốc của Angular).
   - Đóng gói tự động sang `releases/phase-1/tool-idea-sorter-0.1.0-firefox.zip` & `releases/phase-1/tool-idea-sorter-0.1.0-chrome.zip` và đẩy mã nguồn + tag `v0.1.0-phase1` lên GitHub.
+- **2026-12-17 — Hotfix Phase 1 (`v0.1.1-phase1`):**
+  - Bổ sung `host_permissions: ['https://gemini.google.com/*']` trong `wxt.config.ts` để Firefox MV2 (`permissions`) và Chrome MV3 (`host_permissions`) cấp quyền đọc rõ ràng trên toàn bộ `https://gemini.google.com/*` (`/app`, `/app/<ID>`, `/u/0/app/...`).
+  - Sửa `content.ts`: log khởi động ngay bằng `console.log` (tránh bị ẩn bởi bộ lọc `Info` của Firefox DevTools), sửa `lastSignature` từ `''` sang `null` để không bỏ qua lần quét đầu tiên, thêm listener `wxt:locationchange` cho chuyển route SPA và gắn cờ `data-idea-sorter-active="phase-1"`.
+  - Bổ sung fallback selector tìm container/item theo `a[href*="/app/"]` trong `domScanner.ts` (6/6 test pass), đóng gói lại bản `0.1.1` và đẩy lên GitHub.

@@ -1,6 +1,6 @@
 {
   "name": "tool-idea-sorter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Minimalist Gemini Web sidebar organizer with left-border color tagging, inline folders, and prefix auto-rules (Firefox & Chrome MV3).",

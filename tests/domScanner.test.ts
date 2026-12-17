@@ -178,4 +178,34 @@ describe('Real Gemini DOM02.html scanning', () => {
 
     scanner.stop();
   });
+
+  it('falls back to link-based container and item scanning if data-test-id attributes change', () => {
+    document.body.innerHTML = `
+      <mat-nav-list role="navigation">
+        <gem-nav-list-item>
+          <a href="/app/fallback123" aria-label="Fallback Chat 1">
+            <span class="title-text">Fallback Chat 1</span>
+          </a>
+        </gem-nav-list-item>
+        <gem-nav-list-item>
+          <a href="/u/1/app/fallback456" aria-label="Fallback Chat 2">
+            <span class="title-text">Fallback Chat 2</span>
+          </a>
+        </gem-nav-list-item>
+      </mat-nav-list>
+    `;
+
+    const container = findChatListContainer(document);
+    expect(container).not.toBeNull();
+    const chats = scanChatsInContainer(container!);
+    expect(chats).toHaveLength(2);
+    expect(chats[0]).toMatchObject({
+      chatId: 'fallback123',
+      title: 'Fallback Chat 1',
+    });
+    expect(chats[1]).toMatchObject({
+      chatId: 'fallback456',
+      title: 'Fallback Chat 2',
+    });
+  });
 });

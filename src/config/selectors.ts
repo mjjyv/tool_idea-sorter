@@ -36,7 +36,7 @@ export const GEMINI_SELECTORS = {
    * and sibling <mat-menu> nodes managed by Angular.
    */
   chatListContainer:
-    'conversations-list[data-test-id="all-conversations"] mat-nav-list.gds-sidenav-list, #sidenav-section-content-chats mat-nav-list',
+    'conversations-list[data-test-id="all-conversations"] mat-nav-list.gds-sidenav-list, #sidenav-section-content-chats mat-nav-list, conversations-list mat-nav-list',
 
   /** Individual conversation item (direct child of chatListContainer) */
   chatItem: 'gem-nav-list-item[data-test-id="conversation"]',

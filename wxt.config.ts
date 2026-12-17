@@ -8,6 +8,7 @@ export default defineConfig({
     description:
       'Gắn màu viền trái, gom nhóm thư mục trực tiếp và tự động phân loại hội thoại trên Gemini Web.',
     permissions: ['storage'],
+    host_permissions: ['https://gemini.google.com/*'],
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {
