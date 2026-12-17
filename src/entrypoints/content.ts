@@ -41,7 +41,7 @@ export default defineContentScript({
     const store = createStore();
     const paginationGuard = new SidebarPaginationGuard();
 
-    document.documentElement.setAttribute('data-idea-sorter-active', '1.0.2');
+    document.documentElement.setAttribute('data-idea-sorter-active', '1.0.3');
     console.log(`${LOG_PREFIX} Loaded on ${window.location.href}`);
 
     const folderCallbacks = {

@@ -16,6 +16,7 @@
 | **Phase 3** | Thư mục trực tiếp (Non-Destructive Flat-List) & Auto-Rule theo tiền tố | Hoàn thành | `v0.3.0-phase3` | `releases/phase-3/tool-idea-sorter-0.3.0-firefox.zip` | `releases/phase-3/tool-idea-sorter-0.3.0-chrome.zip` |
 | **Phase 4** | Export/Import JSON, Kiểm thử đa trình duyệt & Hoàn thiện Production | Hoàn thành | `v1.0.0` | `releases/phase-4/tool-idea-sorter-1.0.0-firefox.zip` | `releases/phase-4/tool-idea-sorter-1.0.0-chrome.zip` |
 | **v1.0.2** | Fix mất hội thoại ở Chưa phân loại (infinite scroll/nested scrollers/Gem/tail) & nền chuyển sắc dịu mắt cho Folder | Hoàn thành | `v1.0.2` | `releases/v1.0.2/tool-idea-sorter-1.0.2-firefox.zip` | `releases/v1.0.2/tool-idea-sorter-1.0.2-chrome.zip` |
+| **v1.0.3** | Bổ sung `data_collection_permissions` (`required: ["none"]`) đạt chuẩn AMO Firefox | Hoàn thành | `v1.0.3` | `releases/v1.0.3/tool-idea-sorter-1.0.3-firefox.zip` | `releases/v1.0.3/tool-idea-sorter-1.0.3-chrome.zip` |
 
 ---
 
@@ -165,3 +166,5 @@
   - 25/25 test Vitest pass, đóng gói `releases/v1.0.1/tool-idea-sorter-1.0.1-firefox.zip` & `releases/v1.0.1/tool-idea-sorter-1.0.1-chrome.zip`, đẩy tag `v1.0.1` lên GitHub.
 - **2026-12-17 — Củng cố Pagination cho nested scrollers (`v1.0.2`):**
   - Nâng cấp `SidebarPaginationGuard` quét và kích hoạt `scroll` trên toàn bộ tổ tiên có thể cuộn (bao gồm `<infinite-scroller>` lồng ngoài) kèm cơ chế tự thử lại giới hạn khi SPA tải chậm; đóng gói `releases/v1.0.2/` và đẩy tag `v1.0.2` lên GitHub.
+- **2026-12-17 — Bổ sung `data_collection_permissions` cho Firefox AMO (`v1.0.3`):**
+  - Thêm `browser_specific_settings.gecko.data_collection_permissions: { required: ['none'] }` vào `wxt.config.ts` theo yêu cầu mới của Mozilla Add-ons (AMO), kiểm thử 25/25 test pass, đóng gói `releases/v1.0.3/` và đẩy tag `v1.0.3` lên GitHub.
